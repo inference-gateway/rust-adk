@@ -9,7 +9,7 @@
 #![allow(clippy::match_single_binding)]
 #![allow(clippy::clone_on_copy)]
 
-#[doc = "The A2A method to invoke."]
+#[doc = "`A2aMethod`"]
 #[derive(
     :: serde :: Deserialize,
     :: serde :: Serialize,
@@ -542,15 +542,12 @@ impl ImplicitOAuthFlow {
         Default::default()
     }
 }
-#[doc = "A JSON-RPC 2.0 error object; A2A error codes are mapped in spec section 5.4.\n Hand-written by inference-gateway, not part of the official a2a.proto, which does not model\n the JSON-RPC binding."]
+#[doc = "A JSON-RPC 2.0 error object - A2A error codes are mapped in spec section 5.4.\n `code` is e.g. -32601 for an unknown method, `message` is a short description of the error\n and `data` carries additional information about it.\n Hand-written by inference-gateway - the official a2a.proto does not model the JSON-RPC binding."]
 #[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
 pub struct JsonrpcError {
-    #[doc = "The error code, e.g. -32601 for an unknown method."]
     pub code: i32,
-    #[doc = "Additional information about the error."]
     #[serde(skip_serializing_if = "::std::option::Option::is_none")]
     pub data: ::std::option::Option<Value>,
-    #[doc = "A short description of the error."]
     pub message: ::std::string::String,
 }
 impl JsonrpcError {
@@ -558,14 +555,11 @@ impl JsonrpcError {
         Default::default()
     }
 }
-#[doc = "A JSON-RPC 2.0 response reporting a failed A2A method call (A2A spec section 9.5).\n Hand-written by inference-gateway, not part of the official a2a.proto, which does not model\n the JSON-RPC binding."]
+#[doc = "A JSON-RPC 2.0 response reporting a failed A2A method call (A2A spec section 9.5).\n `jsonrpc` is always \"2.0\" and `id` is the id of the request this response answers, or null\n when it could not be read.\n Hand-written by inference-gateway - the official a2a.proto does not model the JSON-RPC binding."]
 #[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
 pub struct JsonrpcErrorResponse {
-    #[doc = "The error that occurred."]
     pub error: JsonrpcError,
-    #[doc = "The id of the request this response answers, or null when it could not be read."]
     pub id: Value,
-    #[doc = "The JSON-RPC version, always \"2.0\"."]
     pub jsonrpc: ::std::string::String,
 }
 impl JsonrpcErrorResponse {
@@ -573,17 +567,13 @@ impl JsonrpcErrorResponse {
         Default::default()
     }
 }
-#[doc = "A JSON-RPC 2.0 request to an A2A agent (A2A spec section 9.3).\n Hand-written by inference-gateway, not part of the official a2a.proto, which does not model\n the JSON-RPC binding."]
+#[doc = "A JSON-RPC 2.0 request to an A2A agent (A2A spec section 9.3).\n `jsonrpc` is always \"2.0\". `id` is a string, a number or null, and is omitted for notifications.\n `params` carries the method's request message, e.g. a SendMessageRequest for SendMessage.\n Hand-written by inference-gateway - the official a2a.proto does not model the JSON-RPC binding."]
 #[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
 pub struct JsonrpcRequest {
-    #[doc = "The request id: a string, a number or null. Omitted for notifications."]
     #[serde(skip_serializing_if = "::std::option::Option::is_none")]
     pub id: ::std::option::Option<Value>,
-    #[doc = "The JSON-RPC version, always \"2.0\"."]
     pub jsonrpc: ::std::string::String,
-    #[doc = "The A2A method to invoke."]
     pub method: A2aMethod,
-    #[doc = "The method's request message, e.g. a SendMessageRequest for SendMessage."]
     #[serde(skip_serializing_if = "::std::option::Option::is_none")]
     pub params: ::std::option::Option<Struct>,
 }
@@ -592,14 +582,11 @@ impl JsonrpcRequest {
         Default::default()
     }
 }
-#[doc = "A JSON-RPC 2.0 response carrying the result of an A2A method (A2A spec section 9).\n Hand-written by inference-gateway, not part of the official a2a.proto, which does not model\n the JSON-RPC binding."]
+#[doc = "A JSON-RPC 2.0 response carrying the result of an A2A method (A2A spec section 9).\n `jsonrpc` is always \"2.0\" and `id` is the id of the request this response answers.\n `result` carries the method's response message, e.g. a Task for GetTask.\n Hand-written by inference-gateway - the official a2a.proto does not model the JSON-RPC binding."]
 #[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
 pub struct JsonrpcSuccessResponse {
-    #[doc = "The id of the request this response answers."]
     pub id: Value,
-    #[doc = "The JSON-RPC version, always \"2.0\"."]
     pub jsonrpc: ::std::string::String,
-    #[doc = "The method's response message, e.g. a Task for GetTask."]
     pub result: Value,
 }
 impl JsonrpcSuccessResponse {
