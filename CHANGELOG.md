@@ -2,6 +2,35 @@
 
 All notable changes to this project will be documented in this file.
 
+## [0.19.0](https://github.com/inference-gateway/rust-adk/compare/0.18.2...0.19.0) (2026-12-05)
+
+### ✨ Features
+
+* sync generated types with schemas v1.14.1 ([#254](https://github.com/inference-gateway/rust-adk/issues/254)) ([9fb5253](https://github.com/inference-gateway/rust-adk/commit/9fb5253d01b47900cecc974d36428bb7937740c6))
+
+### 👷 CI
+
+* align Dependabot schedule and grouping ([#250](https://github.com/inference-gateway/rust-adk/issues/250)) ([98002ff](https://github.com/inference-gateway/rust-adk/commit/98002ff6577d44d5d23a90f88881087d03dc278d))
+* set up orchestrators from repos.yaml ([#253](https://github.com/inference-gateway/rust-adk/issues/253)) ([a8df3c5](https://github.com/inference-gateway/rust-adk/commit/a8df3c5a09c71f1530a5932a14ba2ad6621cace3))
+
+### 📚 Documentation
+
+* refresh AGENTS.md with schemas-sync and TCK notes ([#255](https://github.com/inference-gateway/rust-adk/issues/255)) ([b06de45](https://github.com/inference-gateway/rust-adk/commit/b06de45c5632ba900c439a6ee12e1bbe6dbd8184))
+* sync generated types with schemas v1.15.1 ([#259](https://github.com/inference-gateway/rust-adk/issues/259)) ([cc2bcf4](https://github.com/inference-gateway/rust-adk/commit/cc2bcf4009b1d200e813a7327cca1935ad196e4b))
+
+### 🔧 Miscellaneous
+
+* **deps:** bump actions-rust-lang/setup-rust-toolchain ([#246](https://github.com/inference-gateway/rust-adk/issues/246)) ([120261d](https://github.com/inference-gateway/rust-adk/commit/120261dee005479f6aca1fc766e9b56f4a31b6df))
+* **deps:** bump claude-code 2.1.308 -> 2.1.318 ([#245](https://github.com/inference-gateway/rust-adk/issues/245)) ([1ae7698](https://github.com/inference-gateway/rust-adk/commit/1ae7698f80b5c1f60c2332787764b55fc5d3ca87))
+* **deps:** bump flox dependencies to latest ([#248](https://github.com/inference-gateway/rust-adk/issues/248)) ([8b055e8](https://github.com/inference-gateway/rust-adk/commit/8b055e8d1bf5e14c74482c2be25aca6b8818bdf7))
+* **deps:** bump flox dependencies to latest ([#249](https://github.com/inference-gateway/rust-adk/issues/249)) ([1b91e01](https://github.com/inference-gateway/rust-adk/commit/1b91e010158a8e160ea1c6356c3842a7085e88f4))
+* **deps:** bump the cargo group with 4 updates ([#252](https://github.com/inference-gateway/rust-adk/issues/252)) ([298d19e](https://github.com/inference-gateway/rust-adk/commit/298d19e544abb9346536b29e5950c0482d1c9f61))
+* **deps:** bump the cargo group with 5 updates ([#251](https://github.com/inference-gateway/rust-adk/issues/251)) ([92c2b6e](https://github.com/inference-gateway/rust-adk/commit/92c2b6e4c119bdbeed92b805a2e96152e38afa05))
+* **deps:** bump the cargo group with 6 updates ([#247](https://github.com/inference-gateway/rust-adk/issues/247)) ([012b2ae](https://github.com/inference-gateway/rust-adk/commit/012b2ae3757d0586b19ce0c5cc3bfe15a7747906))
+* **deps:** bump the cargo group with 7 updates ([#257](https://github.com/inference-gateway/rust-adk/issues/257)) ([2b61a9f](https://github.com/inference-gateway/rust-adk/commit/2b61a9f284f8bb36166728f499625a8d460159be))
+* **deps:** bump the cargo group with 7 updates ([#258](https://github.com/inference-gateway/rust-adk/issues/258)) ([351f65d](https://github.com/inference-gateway/rust-adk/commit/351f65dcacfbe4fda001e798bfd179f8c83b144f))
+* **deps:** bump the github-actions group with 2 updates ([#256](https://github.com/inference-gateway/rust-adk/issues/256)) ([7a34c66](https://github.com/inference-gateway/rust-adk/commit/7a34c66f51d32e2b553897670fe2d3f710b548e5))
+
 ## [0.18.2](https://github.com/inference-gateway/rust-adk/compare/0.18.1...0.18.2) (2026-11-10)
 
 ### 🔧 Miscellaneous
