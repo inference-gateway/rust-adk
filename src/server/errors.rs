@@ -42,6 +42,28 @@ fn a2a_error_reason(code: i64) -> Option<&'static str> {
     }
 }
 
+/// The standard JSON-RPC `message` of an error code, so every response for a code
+/// carries the same text.
+fn standard_message(code: i64) -> &'static str {
+    match code {
+        jsonrpc_errors::PARSE_ERROR => "Parse error",
+        jsonrpc_errors::INVALID_REQUEST => "Invalid Request",
+        jsonrpc_errors::METHOD_NOT_FOUND => "Method not found",
+        jsonrpc_errors::INVALID_PARAMS => "Invalid params",
+        jsonrpc_errors::INTERNAL_ERROR => "Internal error",
+        jsonrpc_errors::TASK_NOT_FOUND => "Task not found",
+        jsonrpc_errors::TASK_NOT_CANCELABLE => "Task cannot be cancelled in its current state",
+        jsonrpc_errors::PUSH_NOTIFICATION_NOT_SUPPORTED => "Push Notification is not supported",
+        jsonrpc_errors::UNSUPPORTED_OPERATION => "Unsupported operation",
+        jsonrpc_errors::CONTENT_TYPE_NOT_SUPPORTED => "Content type not supported",
+        jsonrpc_errors::AUTHENTICATED_EXTENDED_CARD_NOT_CONFIGURED => {
+            "Authenticated extended card not configured"
+        }
+        jsonrpc_errors::VERSION_NOT_SUPPORTED => "Version not supported",
+        _ => "Server error",
+    }
+}
+
 /// A2A errors carry their details as a `google.rpc.ErrorInfo` array (A2A spec 9.5);
 /// a string detail moves into the ErrorInfo metadata.
 fn a2a_error_details(code: i64, detail: Option<&Value>) -> Option<Value> {
@@ -85,40 +107,30 @@ pub(super) fn json_rpc_error(
     }))
 }
 
-pub(super) fn invalid_params(id: Value, e: serde_json::Error) -> Json<Value> {
+/// A JSON-RPC error for `code` with its standard message and `detail` as the data.
+pub(super) fn rpc_error(id: Value, code: i64, detail: impl Into<String>) -> Json<Value> {
     json_rpc_error(
         id,
-        jsonrpc_errors::INVALID_PARAMS,
-        "Invalid params",
-        Some(Value::String(e.to_string())),
-    )
-}
-
-pub(super) fn invalid_params_message(id: Value, detail: impl Into<String>) -> Json<Value> {
-    json_rpc_error(
-        id,
-        jsonrpc_errors::INVALID_PARAMS,
-        "Invalid params",
+        code,
+        standard_message(code),
         Some(Value::String(detail.into())),
     )
 }
 
+pub(super) fn invalid_params(id: Value, e: serde_json::Error) -> Json<Value> {
+    rpc_error(id, jsonrpc_errors::INVALID_PARAMS, e.to_string())
+}
+
+pub(super) fn invalid_params_message(id: Value, detail: impl Into<String>) -> Json<Value> {
+    rpc_error(id, jsonrpc_errors::INVALID_PARAMS, detail)
+}
+
 pub(super) fn internal_error(id: Value, detail: impl std::fmt::Display) -> Json<Value> {
-    json_rpc_error(
-        id,
-        jsonrpc_errors::INTERNAL_ERROR,
-        "Internal error",
-        Some(Value::String(detail.to_string())),
-    )
+    rpc_error(id, jsonrpc_errors::INTERNAL_ERROR, detail.to_string())
 }
 
 pub(super) fn task_not_found(id: Value, task_id: &str) -> Json<Value> {
-    json_rpc_error(
-        id,
-        jsonrpc_errors::TASK_NOT_FOUND,
-        "Task not found",
-        Some(Value::String(task_id.to_string())),
-    )
+    rpc_error(id, jsonrpc_errors::TASK_NOT_FOUND, task_id)
 }
 
 /// Serialize `result` into a JSON-RPC success envelope, falling back to an
