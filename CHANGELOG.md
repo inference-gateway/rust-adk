@@ -2,6 +2,24 @@
 
 All notable changes to this project will be documented in this file.
 
+## [0.19.1](https://github.com/inference-gateway/rust-adk/compare/0.19.0...0.19.1) (2026-12-07)
+
+### ♻️ Improvements
+
+* inherit root crate dependency pins from workspace ([#266](https://github.com/inference-gateway/rust-adk/issues/266)) ([654c03c](https://github.com/inference-gateway/rust-adk/commit/654c03c125f7ed3ada555c10b3cf87e152e73c4e))
+* let errors.rs own the JSON-RPC message per error code ([#268](https://github.com/inference-gateway/rust-adk/issues/268)) ([167de0c](https://github.com/inference-gateway/rust-adk/commit/167de0c2b3700ab83f94aad48f62b1b185d0b57d))
+* reuse one reqwest client for push notifications ([#267](https://github.com/inference-gateway/rust-adk/issues/267)) ([6cdea4b](https://github.com/inference-gateway/rust-adk/commit/6cdea4bbd9122ce319abfa93ac0891aa2db3d5e6))
+
+### 👷 CI
+
+* **release:** bump semantic-release to 26.0.1 on node 26 ([#269](https://github.com/inference-gateway/rust-adk/issues/269)) ([07d0934](https://github.com/inference-gateway/rust-adk/commit/07d0934fa1741b82fef5bafe9ec0bffa1fe782d1))
+
+### 🔧 Miscellaneous
+
+* **deps:** bump flox dependencies to latest ([#260](https://github.com/inference-gateway/rust-adk/issues/260)) ([755ef9c](https://github.com/inference-gateway/rust-adk/commit/755ef9c99ef02506a1df40c8f1d21b789bbb572b))
+* **deps:** bump the cargo group with 6 updates ([#265](https://github.com/inference-gateway/rust-adk/issues/265)) ([77044e5](https://github.com/inference-gateway/rust-adk/commit/77044e5e1df51d8adf80edf5821be1c5f1c8a1a4))
+* **deps:** bump the github-actions group with 2 updates ([#264](https://github.com/inference-gateway/rust-adk/issues/264)) ([244332c](https://github.com/inference-gateway/rust-adk/commit/244332cf8dc3c6c08ef9f8389c988fcf1d7107d4))
+
 ## [0.19.0](https://github.com/inference-gateway/rust-adk/compare/0.18.2...0.19.0) (2026-12-05)
 
 ### ✨ Features
