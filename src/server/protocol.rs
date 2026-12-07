@@ -1,7 +1,7 @@
 use super::auth::{AuthVerifier, AuthenticatedPrincipal};
 use super::errors::{
     internal_error, invalid_params, invalid_params_message, json_rpc_error, json_rpc_result,
-    json_rpc_success, jsonrpc_errors, task_not_found,
+    json_rpc_success, jsonrpc_errors, rpc_error, task_not_found,
 };
 use super::server_core::A2AServer;
 use super::storage::TaskFilter;
@@ -95,13 +95,10 @@ pub(crate) async fn a2a_handler(
     }
 
     if let Some(content_type) = unsupported_content_type(&headers) {
-        return json_rpc_error(
+        return rpc_error(
             Value::Null,
             jsonrpc_errors::CONTENT_TYPE_NOT_SUPPORTED,
-            "Content type not supported",
-            Some(Value::String(format!(
-                "Content-Type {content_type} is not supported; use application/json"
-            ))),
+            format!("Content-Type {content_type} is not supported; use application/json"),
         )
         .into_response();
     }
@@ -109,13 +106,8 @@ pub(crate) async fn a2a_handler(
     let payload: Value = match serde_json::from_slice(&body) {
         Ok(v) => v,
         Err(e) => {
-            return json_rpc_error(
-                Value::Null,
-                jsonrpc_errors::PARSE_ERROR,
-                "Parse error",
-                Some(Value::String(e.to_string())),
-            )
-            .into_response();
+            return rpc_error(Value::Null, jsonrpc_errors::PARSE_ERROR, e.to_string())
+                .into_response();
         }
     };
     debug!("A2A request received: {payload:?}");
@@ -124,25 +116,19 @@ pub(crate) async fn a2a_handler(
 
     let jsonrpc = payload.get("jsonrpc").and_then(|v| v.as_str());
     if jsonrpc != Some("2.0") {
-        return json_rpc_error(
+        return rpc_error(
             id,
             jsonrpc_errors::INVALID_REQUEST,
-            "Invalid Request",
-            Some(Value::String(
-                "Missing or invalid \"jsonrpc\" field; must be \"2.0\"".to_string(),
-            )),
+            "Missing or invalid \"jsonrpc\" field; must be \"2.0\"",
         )
         .into_response();
     }
 
     if let Some(version) = unsupported_a2a_version(&headers) {
-        return json_rpc_error(
+        return rpc_error(
             id,
             jsonrpc_errors::VERSION_NOT_SUPPORTED,
-            "Version not supported",
-            Some(Value::String(format!(
-                "A2A-Version {version} is not supported"
-            ))),
+            format!("A2A-Version {version} is not supported"),
         )
         .into_response();
     }
@@ -150,11 +136,10 @@ pub(crate) async fn a2a_handler(
     let method = match payload.get("method").and_then(|v| v.as_str()) {
         Some(m) => m.to_string(),
         None => {
-            return json_rpc_error(
+            return rpc_error(
                 id,
                 jsonrpc_errors::INVALID_REQUEST,
-                "Invalid Request",
-                Some(Value::String("Missing \"method\" field".to_string())),
+                "Missing \"method\" field",
             )
             .into_response();
         }
@@ -164,23 +149,16 @@ pub(crate) async fn a2a_handler(
 
     let Ok(a2a_method) = method.parse::<A2aMethod>() else {
         warn!("Unknown JSON-RPC method requested: {method}");
-        return json_rpc_error(
-            id,
-            jsonrpc_errors::METHOD_NOT_FOUND,
-            "Method not found",
-            Some(Value::String(method)),
-        )
-        .into_response();
+        return rpc_error(id, jsonrpc_errors::METHOD_NOT_FOUND, method).into_response();
     };
 
     if is_push_notification_config_method(a2a_method) && !push_notifications_enabled(&state) {
-        return json_rpc_error(
+        return rpc_error(
             id,
             jsonrpc_errors::PUSH_NOTIFICATION_NOT_SUPPORTED,
-            "Push Notification is not supported",
-            Some(Value::String(format!(
+            format!(
                 "{method} is not supported: the agent card sets capabilities.pushNotifications to false"
-            ))),
+            ),
         )
         .into_response();
     }
@@ -394,11 +372,10 @@ fn build_task_from_request(req: &SendMessageRequest) -> Task {
 fn continuation_rejection(
     task: &Task,
     message: &crate::a2a_types::Message,
-) -> Option<(i64, &'static str, String)> {
+) -> Option<(i64, String)> {
     if task.status.state.is_terminal() {
         return Some((
             jsonrpc_errors::UNSUPPORTED_OPERATION,
-            "Unsupported operation",
             format!(
                 "task {} is in terminal state {:?} and cannot accept more messages",
                 task.id, task.status.state
@@ -409,7 +386,6 @@ fn continuation_rejection(
     (context_id != task.context_id_str()).then(|| {
         (
             jsonrpc_errors::INVALID_PARAMS,
-            "Invalid params",
             format!(
                 "`message.contextId` {context_id} does not match the contextId of task {}",
                 task.id
@@ -529,10 +505,8 @@ async fn handle_message_send(
     let existing = match request.message.task_id.as_deref() {
         Some(task_id) => match state.server.storage.get_task(task_id).await {
             Some(task) => {
-                if let Some((code, message, detail)) =
-                    continuation_rejection(&task, &request.message)
-                {
-                    return json_rpc_error(id, code, message, Some(Value::String(detail)));
+                if let Some((code, detail)) = continuation_rejection(&task, &request.message) {
+                    return rpc_error(id, code, detail);
                 }
                 Some(task)
             }
@@ -542,14 +516,10 @@ async fn handle_message_send(
     };
 
     let Some(handler) = state.server.background_task_handler.as_ref() else {
-        return json_rpc_error(
+        return rpc_error(
             id,
             jsonrpc_errors::METHOD_NOT_FOUND,
-            "Method not found",
-            Some(Value::String(
-                "SendMessage is not supported: no background task handler is configured"
-                    .to_string(),
-            )),
+            "SendMessage is not supported: no background task handler is configured",
         );
     };
 
@@ -666,14 +636,10 @@ async fn handle_message_stream(
     }
 
     let Some(handler) = state.server.streaming_task_handler.as_ref().cloned() else {
-        return json_rpc_error(
+        return rpc_error(
             id,
             jsonrpc_errors::METHOD_NOT_FOUND,
-            "Method not found",
-            Some(Value::String(
-                "SendStreamingMessage is not supported: no streaming task handler is configured"
-                    .to_string(),
-            )),
+            "SendStreamingMessage is not supported: no streaming task handler is configured",
         )
         .into_response();
     };
@@ -797,14 +763,13 @@ async fn handle_tasks_cancel(
     };
 
     if existing.status.state.is_terminal() {
-        return json_rpc_error(
+        return rpc_error(
             id,
             jsonrpc_errors::TASK_NOT_CANCELABLE,
-            "Task cannot be cancelled in its current state",
-            Some(Value::String(format!(
+            format!(
                 "task {:?} is in terminal state {:?}",
                 task_id, existing.status.state
-            ))),
+            ),
         );
     }
 
@@ -925,14 +890,13 @@ async fn handle_tasks_resubscribe(
     };
 
     if task.status.state.is_terminal() {
-        return json_rpc_error(
+        return rpc_error(
             id,
             jsonrpc_errors::UNSUPPORTED_OPERATION,
-            "Unsupported operation",
-            Some(Value::String(format!(
+            format!(
                 "task {task_id} is in terminal state {:?}; there is nothing left to stream",
                 task.status.state
-            ))),
+            ),
         )
         .into_response();
     }
@@ -1012,29 +976,21 @@ async fn handle_get_authenticated_extended_card(
     };
 
     if !agent_card.capabilities.extended_agent_card.unwrap_or(false) {
-        return json_rpc_error(
+        return rpc_error(
             id,
             jsonrpc_errors::UNSUPPORTED_OPERATION,
-            "This operation is not supported",
-            Some(Value::String(
-                "GetExtendedAgentCard is not supported by this agent \
-                 (set supportsExtendedAgentCard=true and configure an extended card \
-                 to enable it)"
-                    .to_string(),
-            )),
+            "GetExtendedAgentCard is not supported by this agent \
+             (set supportsExtendedAgentCard=true and configure an extended card \
+             to enable it)",
         );
     }
 
     let Some(extended_card) = state.server.extended_agent_card.as_ref() else {
-        return json_rpc_error(
+        return rpc_error(
             id,
             jsonrpc_errors::AUTHENTICATED_EXTENDED_CARD_NOT_CONFIGURED,
-            "Authenticated extended card not configured",
-            Some(Value::String(
-                "the agent advertises supportsExtendedAgentCard=true but no extended \
-                 card is configured (use A2AServerBuilder::with_extended_agent_card())"
-                    .to_string(),
-            )),
+            "the agent advertises supportsExtendedAgentCard=true but no extended \
+             card is configured (use A2AServerBuilder::with_extended_agent_card())",
         );
     };
 
