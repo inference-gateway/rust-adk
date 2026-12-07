@@ -1,11 +1,13 @@
 use super::storage::Storage;
 use super::usage_tracker::USAGE_EXTENSION_URI;
 use crate::a2a_types::{StreamResponse, Task};
-use std::sync::Arc;
+use std::sync::{Arc, LazyLock};
 use std::time::Duration;
 use tracing::{debug, warn};
 
 const DELIVERY_TIMEOUT: Duration = Duration::from_secs(10);
+
+static WEBHOOK_CLIENT: LazyLock<reqwest::Client> = LazyLock::new(reqwest::Client::new);
 
 /// POST the task as a `StreamResponse` to every webhook registered for it
 /// (A2A spec 7.2). Delivery is best-effort: failures are logged, not retried.
@@ -21,10 +23,9 @@ pub(super) async fn notify(storage: &Arc<dyn Storage>, task: &Task) {
         task: Some(task.clone().without_extension(USAGE_EXTENSION_URI)),
         ..Default::default()
     };
-    let client = reqwest::Client::new();
 
     for config in configs {
-        let mut request = client
+        let mut request = WEBHOOK_CLIENT
             .post(&config.url)
             .timeout(DELIVERY_TIMEOUT)
             .json(&payload);
