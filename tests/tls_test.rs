@@ -236,6 +236,7 @@ fn leaf_key(key_pem: &str) -> PrivateKeyDer<'static> {
     PrivateKeyDer::from_pem_slice(key_pem.as_bytes()).expect("parse key")
 }
 
+#[allow(deprecated)]
 fn ensure_default_provider() {
     let _ = rustls::crypto::ring::default_provider().install_default();
 }

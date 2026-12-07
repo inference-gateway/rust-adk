@@ -119,6 +119,7 @@ pub(crate) fn load_private_key(path: impl AsRef<Path>) -> Result<PrivateKeyDer<'
 /// installed before any [`RustlsServerConfig`] is constructed. We pick
 /// `ring` because it builds across the platforms CI exercises without
 /// pulling in `aws-lc-rs`'s C toolchain requirements.
+#[allow(deprecated)]
 pub(crate) fn install_default_crypto_provider() {
     // `install_default` returns `Err` if a provider is already installed
     // (e.g. when the host application also depends on rustls). Either
