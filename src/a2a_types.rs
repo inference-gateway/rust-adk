@@ -35,6 +35,20 @@ pub enum A2aMethod {
     GetExtendedAgentCard,
     DeleteTaskPushNotificationConfig,
 }
+impl ::std::convert::TryFrom<&str> for A2aMethod {
+    type Error = self::error::ConversionError;
+    fn try_from(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
+        value.parse()
+    }
+}
+impl ::std::convert::TryFrom<::std::string::String> for A2aMethod {
+    type Error = self::error::ConversionError;
+    fn try_from(
+        value: ::std::string::String,
+    ) -> ::std::result::Result<Self, self::error::ConversionError> {
+        value.parse()
+    }
+}
 impl ::std::fmt::Display for A2aMethod {
     fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
         match *self {
@@ -75,26 +89,14 @@ impl ::std::str::FromStr for A2aMethod {
         }
     }
 }
-impl ::std::convert::TryFrom<&str> for A2aMethod {
-    type Error = self::error::ConversionError;
-    fn try_from(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
-        value.parse()
-    }
-}
-impl ::std::convert::TryFrom<::std::string::String> for A2aMethod {
-    type Error = self::error::ConversionError;
-    fn try_from(
-        value: ::std::string::String,
-    ) -> ::std::result::Result<Self, self::error::ConversionError> {
-        value.parse()
-    }
-}
 #[doc = "Defines optional capabilities supported by an agent."]
-#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug, Default)]
+#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug, Default, Eq, PartialEq)]
 pub struct AgentCapabilities {
     #[doc = "Indicates if the agent supports providing an extended agent card when authenticated."]
     #[serde(
         rename = "extendedAgentCard",
+        default,
+        deserialize_with = "::json_serde::deserialize_some",
         skip_serializing_if = "::std::option::Option::is_none"
     )]
     pub extended_agent_card: ::std::option::Option<bool>,
@@ -104,20 +106,26 @@ pub struct AgentCapabilities {
     #[doc = "Indicates if the agent supports sending push notifications for asynchronous task updates."]
     #[serde(
         rename = "pushNotifications",
+        default,
+        deserialize_with = "::json_serde::deserialize_some",
         skip_serializing_if = "::std::option::Option::is_none"
     )]
     pub push_notifications: ::std::option::Option<bool>,
     #[doc = "Indicates if the agent supports streaming responses."]
-    #[serde(skip_serializing_if = "::std::option::Option::is_none")]
+    #[serde(
+        default,
+        deserialize_with = "::json_serde::deserialize_some",
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
     pub streaming: ::std::option::Option<bool>,
 }
 impl AgentCapabilities {
     pub fn builder() -> builder::AgentCapabilities {
-        Default::default()
+        ::std::default::Default::default()
     }
 }
 #[doc = "A self-describing manifest for an agent. It provides essential\n metadata including the agent's identity, capabilities, skills, supported\n communication methods, and security requirements.\n Next ID: 20"]
-#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
+#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug, Eq, PartialEq)]
 pub struct AgentCard {
     #[doc = "A2A Capability set supported by the agent."]
     pub capabilities: AgentCapabilities,
@@ -132,19 +140,27 @@ pub struct AgentCard {
     #[doc = "A URL providing additional documentation about the agent."]
     #[serde(
         rename = "documentationUrl",
+        default,
+        deserialize_with = "::json_serde::deserialize_some",
         skip_serializing_if = "::std::option::Option::is_none"
     )]
     pub documentation_url: ::std::option::Option<::std::string::String>,
     #[doc = "Optional. A URL to an icon for the agent."]
     #[serde(
         rename = "iconUrl",
+        default,
+        deserialize_with = "::json_serde::deserialize_some",
         skip_serializing_if = "::std::option::Option::is_none"
     )]
     pub icon_url: ::std::option::Option<::std::string::String>,
     #[doc = "A human readable name for the agent.\n Example: \"Recipe Agent\""]
     pub name: ::std::string::String,
     #[doc = "The service provider of the agent."]
-    #[serde(skip_serializing_if = "::std::option::Option::is_none")]
+    #[serde(
+        default,
+        deserialize_with = "::json_serde::deserialize_some",
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
     pub provider: ::std::option::Option<AgentProvider>,
     #[doc = "Security requirements for contacting the agent."]
     #[serde(
@@ -173,14 +189,18 @@ pub struct AgentCard {
 }
 impl AgentCard {
     pub fn builder() -> builder::AgentCard {
-        Default::default()
+        ::std::default::Default::default()
     }
 }
 #[doc = "AgentCardSignature represents a JWS signature of an AgentCard.\n This follows the JSON format of an RFC 7515 JSON Web Signature (JWS)."]
-#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
+#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug, Eq, PartialEq)]
 pub struct AgentCardSignature {
     #[doc = "The unprotected JWS header values."]
-    #[serde(skip_serializing_if = "::std::option::Option::is_none")]
+    #[serde(
+        default,
+        deserialize_with = "::json_serde::deserialize_some",
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
     pub header: ::std::option::Option<Struct>,
     #[doc = "(-- api-linter: core::0140::reserved-words=disabled\n     aip.dev/not-precedent: Backwards compatibility --)\n Required. The protected JWS header for the signature. This is always a\n base64url-encoded JSON object."]
     pub protected: ::std::string::String,
@@ -189,32 +209,58 @@ pub struct AgentCardSignature {
 }
 impl AgentCardSignature {
     pub fn builder() -> builder::AgentCardSignature {
-        Default::default()
+        ::std::default::Default::default()
     }
 }
 #[doc = "A declaration of a protocol extension supported by an Agent."]
-#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug, Default)]
+#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug, Default, Eq, PartialEq)]
 pub struct AgentExtension {
     #[doc = "A human-readable description of how this agent uses the extension."]
-    #[serde(skip_serializing_if = "::std::option::Option::is_none")]
+    #[serde(
+        default,
+        deserialize_with = "::json_serde::deserialize_some",
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
     pub description: ::std::option::Option<::std::string::String>,
     #[doc = "Optional. Extension-specific configuration parameters."]
-    #[serde(skip_serializing_if = "::std::option::Option::is_none")]
+    #[serde(
+        default,
+        deserialize_with = "::json_serde::deserialize_some",
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
     pub params: ::std::option::Option<Struct>,
     #[doc = "If true, the client must understand and comply with the extension's requirements."]
-    #[serde(skip_serializing_if = "::std::option::Option::is_none")]
+    #[serde(
+        default,
+        deserialize_with = "::json_serde::deserialize_some",
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
     pub required: ::std::option::Option<bool>,
     #[doc = "The unique URI identifying the extension."]
-    #[serde(skip_serializing_if = "::std::option::Option::is_none")]
+    #[serde(
+        default,
+        deserialize_with = "::json_serde::deserialize_some",
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
     pub uri: ::std::option::Option<::std::string::String>,
 }
 impl AgentExtension {
     pub fn builder() -> builder::AgentExtension {
-        Default::default()
+        ::std::default::Default::default()
     }
 }
 #[doc = "Declares a combination of a target URL, transport and protocol version for interacting with the agent.\n This allows agents to expose the same functionality over multiple protocol binding mechanisms."]
-#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
+#[derive(
+    :: serde :: Deserialize,
+    :: serde :: Serialize,
+    Clone,
+    Debug,
+    Eq,
+    Hash,
+    Ord,
+    PartialEq,
+    PartialOrd,
+)]
 pub struct AgentInterface {
     #[doc = "The protocol binding supported at this URL. This is an open form string, to be\n easily extended for other protocol bindings. The core ones officially\n supported are `JSONRPC`, `GRPC` and `HTTP+JSON`."]
     #[serde(rename = "protocolBinding")]
@@ -223,18 +269,32 @@ pub struct AgentInterface {
     #[serde(rename = "protocolVersion")]
     pub protocol_version: ::std::string::String,
     #[doc = "Optional. An opaque string used for routing requests to a specific agent\n or tenant when multiple agents are served behind a single A2A endpoint.\n When set, clients MUST include this value in the `tenant` field of all\n request messages sent to this interface. The server is responsible for\n interpreting the value and routing requests accordingly; the protocol\n does not define its format or semantics."]
-    #[serde(skip_serializing_if = "::std::option::Option::is_none")]
+    #[serde(
+        default,
+        deserialize_with = "::json_serde::deserialize_some",
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
     pub tenant: ::std::option::Option<::std::string::String>,
     #[doc = "The URL where this interface is available. Must be a valid absolute HTTPS URL in production.\n Example: \"https://api.example.com/a2a/v1\", \"https://grpc.example.com/a2a\""]
     pub url: ::std::string::String,
 }
 impl AgentInterface {
     pub fn builder() -> builder::AgentInterface {
-        Default::default()
+        ::std::default::Default::default()
     }
 }
 #[doc = "Represents the service provider of an agent."]
-#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
+#[derive(
+    :: serde :: Deserialize,
+    :: serde :: Serialize,
+    Clone,
+    Debug,
+    Eq,
+    Hash,
+    Ord,
+    PartialEq,
+    PartialOrd,
+)]
 pub struct AgentProvider {
     #[doc = "The name of the agent provider's organization.\n Example: \"Google\""]
     pub organization: ::std::string::String,
@@ -243,11 +303,11 @@ pub struct AgentProvider {
 }
 impl AgentProvider {
     pub fn builder() -> builder::AgentProvider {
-        Default::default()
+        ::std::default::Default::default()
     }
 }
 #[doc = "Represents a distinct capability or function that an agent can perform."]
-#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
+#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug, Eq, PartialEq)]
 pub struct AgentSkill {
     #[doc = "A detailed description of the skill."]
     pub description: ::std::string::String,
@@ -284,14 +344,28 @@ pub struct AgentSkill {
 }
 impl AgentSkill {
     pub fn builder() -> builder::AgentSkill {
-        Default::default()
+        ::std::default::Default::default()
     }
 }
 #[doc = "Defines a security scheme using an API key."]
-#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
+#[derive(
+    :: serde :: Deserialize,
+    :: serde :: Serialize,
+    Clone,
+    Debug,
+    Eq,
+    Hash,
+    Ord,
+    PartialEq,
+    PartialOrd,
+)]
 pub struct ApiKeySecurityScheme {
     #[doc = "An optional description for the security scheme."]
-    #[serde(skip_serializing_if = "::std::option::Option::is_none")]
+    #[serde(
+        default,
+        deserialize_with = "::json_serde::deserialize_some",
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
     pub description: ::std::option::Option<::std::string::String>,
     #[doc = "The location of the API key. Valid values are \"query\", \"header\", or \"cookie\"."]
     pub location: ::std::string::String,
@@ -300,51 +374,77 @@ pub struct ApiKeySecurityScheme {
 }
 impl ApiKeySecurityScheme {
     pub fn builder() -> builder::ApiKeySecurityScheme {
-        Default::default()
+        ::std::default::Default::default()
     }
 }
 #[doc = "Artifacts represent task outputs."]
-#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
+#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug, Eq, PartialEq)]
 pub struct Artifact {
     #[doc = "Unique identifier (e.g. UUID) for the artifact. It must be unique within a task."]
     #[serde(rename = "artifactId")]
     pub artifact_id: ::std::string::String,
     #[doc = "Optional. A human readable description of the artifact."]
-    #[serde(skip_serializing_if = "::std::option::Option::is_none")]
+    #[serde(
+        default,
+        deserialize_with = "::json_serde::deserialize_some",
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
     pub description: ::std::option::Option<::std::string::String>,
     #[doc = "The URIs of extensions that are present or contributed to this Artifact."]
     #[serde(default, skip_serializing_if = "::std::vec::Vec::is_empty")]
     pub extensions: ::std::vec::Vec<::std::string::String>,
     #[doc = "Optional. Metadata included with the artifact."]
-    #[serde(skip_serializing_if = "::std::option::Option::is_none")]
+    #[serde(
+        default,
+        deserialize_with = "::json_serde::deserialize_some",
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
     pub metadata: ::std::option::Option<Struct>,
     #[doc = "A human readable name for the artifact."]
-    #[serde(skip_serializing_if = "::std::option::Option::is_none")]
+    #[serde(
+        default,
+        deserialize_with = "::json_serde::deserialize_some",
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
     pub name: ::std::option::Option<::std::string::String>,
     #[doc = "The content of the artifact. Must contain at least one part."]
     pub parts: ::std::vec::Vec<Part>,
 }
 impl Artifact {
     pub fn builder() -> builder::Artifact {
-        Default::default()
+        ::std::default::Default::default()
     }
 }
 #[doc = "Defines authentication details, used for push notifications."]
-#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
+#[derive(
+    :: serde :: Deserialize,
+    :: serde :: Serialize,
+    Clone,
+    Debug,
+    Eq,
+    Hash,
+    Ord,
+    PartialEq,
+    PartialOrd,
+)]
 pub struct AuthenticationInfo {
     #[doc = "Push Notification credentials. Format depends on the scheme (e.g., token for Bearer)."]
-    #[serde(skip_serializing_if = "::std::option::Option::is_none")]
+    #[serde(
+        default,
+        deserialize_with = "::json_serde::deserialize_some",
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
     pub credentials: ::std::option::Option<::std::string::String>,
     #[doc = "HTTP Authentication Scheme from the [IANA registry](https://www.iana.org/assignments/http-authschemes/).\n Examples: `Bearer`, `Basic`, `Digest`.\n Scheme names are case-insensitive per [RFC 9110 Section 11.1](https://www.rfc-editor.org/rfc/rfc9110#section-11.1)."]
     pub scheme: ::std::string::String,
 }
 impl AuthenticationInfo {
     pub fn builder() -> builder::AuthenticationInfo {
-        Default::default()
+        ::std::default::Default::default()
     }
 }
 #[doc = "Defines configuration details for the OAuth 2.0 Authorization Code flow."]
-#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
+#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug, Eq, PartialEq)]
 pub struct AuthorizationCodeOAuthFlow {
     #[doc = "The authorization URL to be used for this flow."]
     #[serde(rename = "authorizationUrl")]
@@ -352,12 +452,16 @@ pub struct AuthorizationCodeOAuthFlow {
     #[doc = "Indicates if PKCE (RFC 7636) is required for this flow.\n PKCE should always be used for public clients and is recommended for all clients."]
     #[serde(
         rename = "pkceRequired",
+        default,
+        deserialize_with = "::json_serde::deserialize_some",
         skip_serializing_if = "::std::option::Option::is_none"
     )]
     pub pkce_required: ::std::option::Option<bool>,
     #[doc = "The URL to be used for obtaining refresh tokens."]
     #[serde(
         rename = "refreshUrl",
+        default,
+        deserialize_with = "::json_serde::deserialize_some",
         skip_serializing_if = "::std::option::Option::is_none"
     )]
     pub refresh_url: ::std::option::Option<::std::string::String>,
@@ -369,32 +473,42 @@ pub struct AuthorizationCodeOAuthFlow {
 }
 impl AuthorizationCodeOAuthFlow {
     pub fn builder() -> builder::AuthorizationCodeOAuthFlow {
-        Default::default()
+        ::std::default::Default::default()
     }
 }
 #[doc = "Represents a request for the `CancelTask` method."]
-#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
+#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug, Eq, PartialEq)]
 pub struct CancelTaskRequest {
     #[doc = "The resource ID of the task to cancel."]
     pub id: ::std::string::String,
     #[doc = "A flexible key-value map for passing additional context or parameters."]
-    #[serde(skip_serializing_if = "::std::option::Option::is_none")]
+    #[serde(
+        default,
+        deserialize_with = "::json_serde::deserialize_some",
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
     pub metadata: ::std::option::Option<Struct>,
     #[doc = "Optional. Opaque routing identifier. Must match the `tenant` value from\n the selected `AgentInterface` in the Agent Card when that field is set."]
-    #[serde(skip_serializing_if = "::std::option::Option::is_none")]
+    #[serde(
+        default,
+        deserialize_with = "::json_serde::deserialize_some",
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
     pub tenant: ::std::option::Option<::std::string::String>,
 }
 impl CancelTaskRequest {
     pub fn builder() -> builder::CancelTaskRequest {
-        Default::default()
+        ::std::default::Default::default()
     }
 }
 #[doc = "Defines configuration details for the OAuth 2.0 Client Credentials flow."]
-#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
+#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug, Eq, PartialEq)]
 pub struct ClientCredentialsOAuthFlow {
     #[doc = "The URL to be used for obtaining refresh tokens."]
     #[serde(
         rename = "refreshUrl",
+        default,
+        deserialize_with = "::json_serde::deserialize_some",
         skip_serializing_if = "::std::option::Option::is_none"
     )]
     pub refresh_url: ::std::option::Option<::std::string::String>,
@@ -406,11 +520,21 @@ pub struct ClientCredentialsOAuthFlow {
 }
 impl ClientCredentialsOAuthFlow {
     pub fn builder() -> builder::ClientCredentialsOAuthFlow {
-        Default::default()
+        ::std::default::Default::default()
     }
 }
 #[doc = "Represents a request for the `DeleteTaskPushNotificationConfig` method."]
-#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
+#[derive(
+    :: serde :: Deserialize,
+    :: serde :: Serialize,
+    Clone,
+    Debug,
+    Eq,
+    Hash,
+    Ord,
+    PartialEq,
+    PartialOrd,
+)]
 pub struct DeleteTaskPushNotificationConfigRequest {
     #[doc = "The resource ID of the configuration to delete."]
     pub id: ::std::string::String,
@@ -418,16 +542,20 @@ pub struct DeleteTaskPushNotificationConfigRequest {
     #[serde(rename = "taskId")]
     pub task_id: ::std::string::String,
     #[doc = "Optional. Opaque routing identifier. Must match the `tenant` value from\n the selected `AgentInterface` in the Agent Card when that field is set."]
-    #[serde(skip_serializing_if = "::std::option::Option::is_none")]
+    #[serde(
+        default,
+        deserialize_with = "::json_serde::deserialize_some",
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
     pub tenant: ::std::option::Option<::std::string::String>,
 }
 impl DeleteTaskPushNotificationConfigRequest {
     pub fn builder() -> builder::DeleteTaskPushNotificationConfigRequest {
-        Default::default()
+        ::std::default::Default::default()
     }
 }
 #[doc = "Defines configuration details for the OAuth 2.0 Device Code flow (RFC 8628).\n This flow is designed for input-constrained devices such as IoT devices,\n and CLI tools where the user authenticates on a separate device."]
-#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
+#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug, Eq, PartialEq)]
 pub struct DeviceCodeOAuthFlow {
     #[doc = "The device authorization endpoint URL."]
     #[serde(rename = "deviceAuthorizationUrl")]
@@ -435,6 +563,8 @@ pub struct DeviceCodeOAuthFlow {
     #[doc = "The URL to be used for obtaining refresh tokens."]
     #[serde(
         rename = "refreshUrl",
+        default,
+        deserialize_with = "::json_serde::deserialize_some",
         skip_serializing_if = "::std::option::Option::is_none"
     )]
     pub refresh_url: ::std::option::Option<::std::string::String>,
@@ -446,23 +576,48 @@ pub struct DeviceCodeOAuthFlow {
 }
 impl DeviceCodeOAuthFlow {
     pub fn builder() -> builder::DeviceCodeOAuthFlow {
-        Default::default()
+        ::std::default::Default::default()
     }
 }
 #[doc = "Represents a request for the `GetExtendedAgentCard` method."]
-#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug, Default)]
+#[derive(
+    :: serde :: Deserialize,
+    :: serde :: Serialize,
+    Clone,
+    Debug,
+    Default,
+    Eq,
+    Hash,
+    Ord,
+    PartialEq,
+    PartialOrd,
+)]
 pub struct GetExtendedAgentCardRequest {
     #[doc = "Optional. Opaque routing identifier. Must match the `tenant` value from\n the selected `AgentInterface` in the Agent Card when that field is set."]
-    #[serde(skip_serializing_if = "::std::option::Option::is_none")]
+    #[serde(
+        default,
+        deserialize_with = "::json_serde::deserialize_some",
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
     pub tenant: ::std::option::Option<::std::string::String>,
 }
 impl GetExtendedAgentCardRequest {
     pub fn builder() -> builder::GetExtendedAgentCardRequest {
-        Default::default()
+        ::std::default::Default::default()
     }
 }
 #[doc = "Represents a request for the `GetTaskPushNotificationConfig` method."]
-#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
+#[derive(
+    :: serde :: Deserialize,
+    :: serde :: Serialize,
+    Clone,
+    Debug,
+    Eq,
+    Hash,
+    Ord,
+    PartialEq,
+    PartialOrd,
+)]
 pub struct GetTaskPushNotificationConfigRequest {
     #[doc = "The resource ID of the configuration to retrieve."]
     pub id: ::std::string::String,
@@ -470,66 +625,106 @@ pub struct GetTaskPushNotificationConfigRequest {
     #[serde(rename = "taskId")]
     pub task_id: ::std::string::String,
     #[doc = "Optional. Opaque routing identifier. Must match the `tenant` value from\n the selected `AgentInterface` in the Agent Card when that field is set."]
-    #[serde(skip_serializing_if = "::std::option::Option::is_none")]
+    #[serde(
+        default,
+        deserialize_with = "::json_serde::deserialize_some",
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
     pub tenant: ::std::option::Option<::std::string::String>,
 }
 impl GetTaskPushNotificationConfigRequest {
     pub fn builder() -> builder::GetTaskPushNotificationConfigRequest {
-        Default::default()
+        ::std::default::Default::default()
     }
 }
 #[doc = "Represents a request for the `GetTask` method."]
-#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
+#[derive(
+    :: serde :: Deserialize,
+    :: serde :: Serialize,
+    Clone,
+    Debug,
+    Eq,
+    Hash,
+    Ord,
+    PartialEq,
+    PartialOrd,
+)]
 pub struct GetTaskRequest {
     #[doc = "The maximum number of most recent messages from the task's history to retrieve. An\n unset value means the client does not impose any limit. A value of zero is\n a request to not include any messages. The server MUST NOT return more\n messages than the provided value, but MAY apply a lower limit."]
     #[serde(
         rename = "historyLength",
+        default,
+        deserialize_with = "::json_serde::deserialize_some",
         skip_serializing_if = "::std::option::Option::is_none"
     )]
     pub history_length: ::std::option::Option<i32>,
     #[doc = "The resource ID of the task to retrieve."]
     pub id: ::std::string::String,
     #[doc = "Optional. Opaque routing identifier. Must match the `tenant` value from\n the selected `AgentInterface` in the Agent Card when that field is set."]
-    #[serde(skip_serializing_if = "::std::option::Option::is_none")]
+    #[serde(
+        default,
+        deserialize_with = "::json_serde::deserialize_some",
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
     pub tenant: ::std::option::Option<::std::string::String>,
 }
 impl GetTaskRequest {
     pub fn builder() -> builder::GetTaskRequest {
-        Default::default()
+        ::std::default::Default::default()
     }
 }
 #[doc = "Defines a security scheme using HTTP authentication."]
-#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
+#[derive(
+    :: serde :: Deserialize,
+    :: serde :: Serialize,
+    Clone,
+    Debug,
+    Eq,
+    Hash,
+    Ord,
+    PartialEq,
+    PartialOrd,
+)]
 pub struct HttpAuthSecurityScheme {
     #[doc = "A hint to the client to identify how the bearer token is formatted (e.g., \"JWT\").\n Primarily for documentation purposes."]
     #[serde(
         rename = "bearerFormat",
+        default,
+        deserialize_with = "::json_serde::deserialize_some",
         skip_serializing_if = "::std::option::Option::is_none"
     )]
     pub bearer_format: ::std::option::Option<::std::string::String>,
     #[doc = "An optional description for the security scheme."]
-    #[serde(skip_serializing_if = "::std::option::Option::is_none")]
+    #[serde(
+        default,
+        deserialize_with = "::json_serde::deserialize_some",
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
     pub description: ::std::option::Option<::std::string::String>,
     #[doc = "The name of the HTTP Authentication scheme to be used in the Authorization header,\n as defined in RFC7235 (e.g., \"Bearer\").\n This value should be registered in the IANA Authentication Scheme registry."]
     pub scheme: ::std::string::String,
 }
 impl HttpAuthSecurityScheme {
     pub fn builder() -> builder::HttpAuthSecurityScheme {
-        Default::default()
+        ::std::default::Default::default()
     }
 }
 #[doc = "Deprecated: Use Authorization Code + PKCE instead."]
-#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug, Default)]
+#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug, Default, Eq, PartialEq)]
 pub struct ImplicitOAuthFlow {
     #[doc = "The authorization URL to be used for this flow. This MUST be in the\n form of a URL. The OAuth2 standard requires the use of TLS"]
     #[serde(
         rename = "authorizationUrl",
+        default,
+        deserialize_with = "::json_serde::deserialize_some",
         skip_serializing_if = "::std::option::Option::is_none"
     )]
     pub authorization_url: ::std::option::Option<::std::string::String>,
     #[doc = "The URL to be used for obtaining refresh tokens. This MUST be in the\n form of a URL. The OAuth2 standard requires the use of TLS."]
     #[serde(
         rename = "refreshUrl",
+        default,
+        deserialize_with = "::json_serde::deserialize_some",
         skip_serializing_if = "::std::option::Option::is_none"
     )]
     pub refresh_url: ::std::option::Option<::std::string::String>,
@@ -539,24 +734,28 @@ pub struct ImplicitOAuthFlow {
 }
 impl ImplicitOAuthFlow {
     pub fn builder() -> builder::ImplicitOAuthFlow {
-        Default::default()
+        ::std::default::Default::default()
     }
 }
 #[doc = "A JSON-RPC 2.0 error object - A2A error codes are mapped in spec section 5.4.\n `code` is e.g. -32601 for an unknown method, `message` is a short description of the error\n and `data` carries additional information about it.\n Hand-written by inference-gateway - the official a2a.proto does not model the JSON-RPC binding."]
-#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
+#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug, Eq, Hash, PartialEq)]
 pub struct JsonrpcError {
     pub code: i32,
-    #[serde(skip_serializing_if = "::std::option::Option::is_none")]
+    #[serde(
+        default,
+        deserialize_with = "::json_serde::deserialize_some",
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
     pub data: ::std::option::Option<Value>,
     pub message: ::std::string::String,
 }
 impl JsonrpcError {
     pub fn builder() -> builder::JsonrpcError {
-        Default::default()
+        ::std::default::Default::default()
     }
 }
 #[doc = "A JSON-RPC 2.0 response reporting a failed A2A method call (A2A spec section 9.5).\n `jsonrpc` is always \"2.0\" and `id` is the id of the request this response answers, or null\n when it could not be read.\n Hand-written by inference-gateway - the official a2a.proto does not model the JSON-RPC binding."]
-#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
+#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug, Eq, Hash, PartialEq)]
 pub struct JsonrpcErrorResponse {
     pub error: JsonrpcError,
     pub id: Value,
@@ -564,26 +763,34 @@ pub struct JsonrpcErrorResponse {
 }
 impl JsonrpcErrorResponse {
     pub fn builder() -> builder::JsonrpcErrorResponse {
-        Default::default()
+        ::std::default::Default::default()
     }
 }
 #[doc = "A JSON-RPC 2.0 request to an A2A agent (A2A spec section 9.3).\n `jsonrpc` is always \"2.0\". `id` is a string, a number or null, and is omitted for notifications.\n `params` carries the method's request message, e.g. a SendMessageRequest for SendMessage.\n Hand-written by inference-gateway - the official a2a.proto does not model the JSON-RPC binding."]
-#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
+#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug, Eq, PartialEq)]
 pub struct JsonrpcRequest {
-    #[serde(skip_serializing_if = "::std::option::Option::is_none")]
+    #[serde(
+        default,
+        deserialize_with = "::json_serde::deserialize_some",
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
     pub id: ::std::option::Option<Value>,
     pub jsonrpc: ::std::string::String,
     pub method: A2aMethod,
-    #[serde(skip_serializing_if = "::std::option::Option::is_none")]
+    #[serde(
+        default,
+        deserialize_with = "::json_serde::deserialize_some",
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
     pub params: ::std::option::Option<Struct>,
 }
 impl JsonrpcRequest {
     pub fn builder() -> builder::JsonrpcRequest {
-        Default::default()
+        ::std::default::Default::default()
     }
 }
 #[doc = "A JSON-RPC 2.0 response carrying the result of an A2A method (A2A spec section 9).\n `jsonrpc` is always \"2.0\" and `id` is the id of the request this response answers.\n `result` carries the method's response message, e.g. a Task for GetTask.\n Hand-written by inference-gateway - the official a2a.proto does not model the JSON-RPC binding."]
-#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
+#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug, Eq, Hash, PartialEq)]
 pub struct JsonrpcSuccessResponse {
     pub id: Value,
     pub jsonrpc: ::std::string::String,
@@ -591,21 +798,35 @@ pub struct JsonrpcSuccessResponse {
 }
 impl JsonrpcSuccessResponse {
     pub fn builder() -> builder::JsonrpcSuccessResponse {
-        Default::default()
+        ::std::default::Default::default()
     }
 }
 #[doc = "Represents a request for the `ListTaskPushNotificationConfigs` method."]
-#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
+#[derive(
+    :: serde :: Deserialize,
+    :: serde :: Serialize,
+    Clone,
+    Debug,
+    Eq,
+    Hash,
+    Ord,
+    PartialEq,
+    PartialOrd,
+)]
 pub struct ListTaskPushNotificationConfigsRequest {
     #[doc = "The maximum number of configurations to return."]
     #[serde(
         rename = "pageSize",
+        default,
+        deserialize_with = "::json_serde::deserialize_some",
         skip_serializing_if = "::std::option::Option::is_none"
     )]
     pub page_size: ::std::option::Option<i32>,
     #[doc = "A page token received from a previous `ListTaskPushNotificationConfigsRequest` call."]
     #[serde(
         rename = "pageToken",
+        default,
+        deserialize_with = "::json_serde::deserialize_some",
         skip_serializing_if = "::std::option::Option::is_none"
     )]
     pub page_token: ::std::option::Option<::std::string::String>,
@@ -613,16 +834,31 @@ pub struct ListTaskPushNotificationConfigsRequest {
     #[serde(rename = "taskId")]
     pub task_id: ::std::string::String,
     #[doc = "Optional. Opaque routing identifier. Must match the `tenant` value from\n the selected `AgentInterface` in the Agent Card when that field is set."]
-    #[serde(skip_serializing_if = "::std::option::Option::is_none")]
+    #[serde(
+        default,
+        deserialize_with = "::json_serde::deserialize_some",
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
     pub tenant: ::std::option::Option<::std::string::String>,
 }
 impl ListTaskPushNotificationConfigsRequest {
     pub fn builder() -> builder::ListTaskPushNotificationConfigsRequest {
-        Default::default()
+        ::std::default::Default::default()
     }
 }
 #[doc = "Represents a successful response for the `ListTaskPushNotificationConfigs`\n method."]
-#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug, Default)]
+#[derive(
+    :: serde :: Deserialize,
+    :: serde :: Serialize,
+    Clone,
+    Debug,
+    Default,
+    Eq,
+    Hash,
+    Ord,
+    PartialEq,
+    PartialOrd,
+)]
 pub struct ListTaskPushNotificationConfigsResponse {
     #[doc = "The list of push notification configurations."]
     #[serde(default, skip_serializing_if = "::std::vec::Vec::is_empty")]
@@ -630,68 +866,101 @@ pub struct ListTaskPushNotificationConfigsResponse {
     #[doc = "A token to retrieve the next page of results, or empty if there are no more results in the list."]
     #[serde(
         rename = "nextPageToken",
+        default,
+        deserialize_with = "::json_serde::deserialize_some",
         skip_serializing_if = "::std::option::Option::is_none"
     )]
     pub next_page_token: ::std::option::Option<::std::string::String>,
 }
 impl ListTaskPushNotificationConfigsResponse {
     pub fn builder() -> builder::ListTaskPushNotificationConfigsResponse {
-        Default::default()
+        ::std::default::Default::default()
     }
 }
 #[doc = "Parameters for listing tasks with optional filtering criteria."]
-#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug, Default)]
+#[derive(
+    :: serde :: Deserialize,
+    :: serde :: Serialize,
+    Clone,
+    Debug,
+    Default,
+    Eq,
+    Hash,
+    Ord,
+    PartialEq,
+    PartialOrd,
+)]
 pub struct ListTasksRequest {
     #[doc = "Filter tasks by context ID to get tasks from a specific conversation or session."]
     #[serde(
         rename = "contextId",
+        default,
+        deserialize_with = "::json_serde::deserialize_some",
         skip_serializing_if = "::std::option::Option::is_none"
     )]
     pub context_id: ::std::option::Option<::std::string::String>,
     #[doc = "The maximum number of messages to include in each task's history."]
     #[serde(
         rename = "historyLength",
+        default,
+        deserialize_with = "::json_serde::deserialize_some",
         skip_serializing_if = "::std::option::Option::is_none"
     )]
     pub history_length: ::std::option::Option<i32>,
     #[doc = "Whether to include artifacts in the returned tasks.\n Defaults to false to reduce payload size."]
     #[serde(
         rename = "includeArtifacts",
+        default,
+        deserialize_with = "::json_serde::deserialize_some",
         skip_serializing_if = "::std::option::Option::is_none"
     )]
     pub include_artifacts: ::std::option::Option<bool>,
     #[doc = "The maximum number of tasks to return. The service may return fewer than this value.\n If unspecified, at most 50 tasks will be returned.\n The minimum value is 1.\n The maximum value is 100."]
     #[serde(
         rename = "pageSize",
+        default,
+        deserialize_with = "::json_serde::deserialize_some",
         skip_serializing_if = "::std::option::Option::is_none"
     )]
     pub page_size: ::std::option::Option<i32>,
     #[doc = "A page token, received from a previous `ListTasks` call.\n `ListTasksResponse.next_page_token`.\n Provide this to retrieve the subsequent page."]
     #[serde(
         rename = "pageToken",
+        default,
+        deserialize_with = "::json_serde::deserialize_some",
         skip_serializing_if = "::std::option::Option::is_none"
     )]
     pub page_token: ::std::option::Option<::std::string::String>,
     #[doc = "Filter tasks by their current status state."]
-    #[serde(skip_serializing_if = "::std::option::Option::is_none")]
+    #[serde(
+        default,
+        deserialize_with = "::json_serde::deserialize_some",
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
     pub status: ::std::option::Option<TaskState>,
     #[doc = "Filter tasks which have a status updated after the provided timestamp in ISO 8601 format (e.g., \"2023-10-27T10:00:00Z\").\n Only tasks with a status timestamp time greater than or equal to this value will be returned."]
     #[serde(
         rename = "statusTimestampAfter",
+        default,
+        deserialize_with = "::json_serde::deserialize_some",
         skip_serializing_if = "::std::option::Option::is_none"
     )]
     pub status_timestamp_after: ::std::option::Option<Timestamp>,
     #[doc = "Optional. Opaque routing identifier. Must match the `tenant` value from\n the selected `AgentInterface` in the Agent Card when that field is set."]
-    #[serde(skip_serializing_if = "::std::option::Option::is_none")]
+    #[serde(
+        default,
+        deserialize_with = "::json_serde::deserialize_some",
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
     pub tenant: ::std::option::Option<::std::string::String>,
 }
 impl ListTasksRequest {
     pub fn builder() -> builder::ListTasksRequest {
-        Default::default()
+        ::std::default::Default::default()
     }
 }
 #[doc = "Result object for `ListTasks` method containing an array of tasks and pagination information."]
-#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
+#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug, Eq, PartialEq)]
 pub struct ListTasksResponse {
     #[doc = "A token to retrieve the next page of results, or empty if there are no more results in the list."]
     #[serde(rename = "nextPageToken")]
@@ -707,15 +976,17 @@ pub struct ListTasksResponse {
 }
 impl ListTasksResponse {
     pub fn builder() -> builder::ListTasksResponse {
-        Default::default()
+        ::std::default::Default::default()
     }
 }
 #[doc = "`Message` is one unit of communication between client and server. It can be\n associated with a context and/or a task. For server messages, `context_id` must\n be provided, and `task_id` only if a task was created. For client messages, both\n fields are optional, with the caveat that if both are provided, they have to\n match (the `context_id` has to be the one that is set on the task). If only\n `task_id` is provided, the server will infer `context_id` from it."]
-#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
+#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug, Eq, PartialEq)]
 pub struct Message {
     #[doc = "Optional. The context id of the message. If set, the message will be associated with the given context."]
     #[serde(
         rename = "contextId",
+        default,
+        deserialize_with = "::json_serde::deserialize_some",
         skip_serializing_if = "::std::option::Option::is_none"
     )]
     pub context_id: ::std::option::Option<::std::string::String>,
@@ -726,7 +997,11 @@ pub struct Message {
     #[serde(rename = "messageId")]
     pub message_id: ::std::string::String,
     #[doc = "Optional. Any metadata to provide along with the message."]
-    #[serde(skip_serializing_if = "::std::option::Option::is_none")]
+    #[serde(
+        default,
+        deserialize_with = "::json_serde::deserialize_some",
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
     pub metadata: ::std::option::Option<Struct>,
     #[doc = "Parts is the container of the message content."]
     pub parts: ::std::vec::Vec<Part>,
@@ -742,85 +1017,136 @@ pub struct Message {
     #[doc = "Optional. The task id of the message. If set, the message will be associated with the given task."]
     #[serde(
         rename = "taskId",
+        default,
+        deserialize_with = "::json_serde::deserialize_some",
         skip_serializing_if = "::std::option::Option::is_none"
     )]
     pub task_id: ::std::option::Option<::std::string::String>,
 }
 impl Message {
     pub fn builder() -> builder::Message {
-        Default::default()
+        ::std::default::Default::default()
     }
 }
 #[doc = "Defines a security scheme using mTLS authentication."]
-#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug, Default)]
+#[derive(
+    :: serde :: Deserialize,
+    :: serde :: Serialize,
+    Clone,
+    Debug,
+    Default,
+    Eq,
+    Hash,
+    Ord,
+    PartialEq,
+    PartialOrd,
+)]
 pub struct MutualTlsSecurityScheme {
     #[doc = "An optional description for the security scheme."]
-    #[serde(skip_serializing_if = "::std::option::Option::is_none")]
+    #[serde(
+        default,
+        deserialize_with = "::json_serde::deserialize_some",
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
     pub description: ::std::option::Option<::std::string::String>,
 }
 impl MutualTlsSecurityScheme {
     pub fn builder() -> builder::MutualTlsSecurityScheme {
-        Default::default()
+        ::std::default::Default::default()
     }
 }
 #[doc = "Defines a security scheme using OAuth 2.0."]
-#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
+#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug, Eq, PartialEq)]
 pub struct OAuth2SecurityScheme {
     #[doc = "An optional description for the security scheme."]
-    #[serde(skip_serializing_if = "::std::option::Option::is_none")]
+    #[serde(
+        default,
+        deserialize_with = "::json_serde::deserialize_some",
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
     pub description: ::std::option::Option<::std::string::String>,
     #[doc = "An object containing configuration information for the supported OAuth 2.0 flows."]
     pub flows: OAuthFlows,
     #[doc = "URL to the OAuth2 authorization server metadata [RFC 8414](https://datatracker.ietf.org/doc/html/rfc8414).\n TLS is required."]
     #[serde(
         rename = "oauth2MetadataUrl",
+        default,
+        deserialize_with = "::json_serde::deserialize_some",
         skip_serializing_if = "::std::option::Option::is_none"
     )]
     pub oauth2_metadata_url: ::std::option::Option<::std::string::String>,
 }
 impl OAuth2SecurityScheme {
     pub fn builder() -> builder::OAuth2SecurityScheme {
-        Default::default()
+        ::std::default::Default::default()
     }
 }
 #[doc = "Defines the configuration for the supported OAuth 2.0 flows."]
-#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug, Default)]
+#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug, Default, Eq, PartialEq)]
 pub struct OAuthFlows {
     #[doc = "Configuration for the OAuth Authorization Code flow."]
     #[serde(
         rename = "authorizationCode",
+        default,
+        deserialize_with = "::json_serde::deserialize_some",
         skip_serializing_if = "::std::option::Option::is_none"
     )]
     pub authorization_code: ::std::option::Option<AuthorizationCodeOAuthFlow>,
     #[doc = "Configuration for the OAuth Client Credentials flow."]
     #[serde(
         rename = "clientCredentials",
+        default,
+        deserialize_with = "::json_serde::deserialize_some",
         skip_serializing_if = "::std::option::Option::is_none"
     )]
     pub client_credentials: ::std::option::Option<ClientCredentialsOAuthFlow>,
     #[doc = "Configuration for the OAuth Device Code flow."]
     #[serde(
         rename = "deviceCode",
+        default,
+        deserialize_with = "::json_serde::deserialize_some",
         skip_serializing_if = "::std::option::Option::is_none"
     )]
     pub device_code: ::std::option::Option<DeviceCodeOAuthFlow>,
     #[doc = "Deprecated: Use Authorization Code + PKCE instead."]
-    #[serde(skip_serializing_if = "::std::option::Option::is_none")]
+    #[serde(
+        default,
+        deserialize_with = "::json_serde::deserialize_some",
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
     pub implicit: ::std::option::Option<ImplicitOAuthFlow>,
     #[doc = "Deprecated: Use Authorization Code + PKCE or Device Code."]
-    #[serde(skip_serializing_if = "::std::option::Option::is_none")]
+    #[serde(
+        default,
+        deserialize_with = "::json_serde::deserialize_some",
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
     pub password: ::std::option::Option<PasswordOAuthFlow>,
 }
 impl OAuthFlows {
     pub fn builder() -> builder::OAuthFlows {
-        Default::default()
+        ::std::default::Default::default()
     }
 }
 #[doc = "Defines a security scheme using OpenID Connect."]
-#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
+#[derive(
+    :: serde :: Deserialize,
+    :: serde :: Serialize,
+    Clone,
+    Debug,
+    Eq,
+    Hash,
+    Ord,
+    PartialEq,
+    PartialOrd,
+)]
 pub struct OpenIdConnectSecurityScheme {
     #[doc = "An optional description for the security scheme."]
-    #[serde(skip_serializing_if = "::std::option::Option::is_none")]
+    #[serde(
+        default,
+        deserialize_with = "::json_serde::deserialize_some",
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
     pub description: ::std::option::Option<::std::string::String>,
     #[doc = "The [OpenID Connect Discovery URL](https://openid.net/specs/openid-connect-discovery-1_0.html) for the OIDC provider's metadata."]
     #[serde(rename = "openIdConnectUrl")]
@@ -828,40 +1154,66 @@ pub struct OpenIdConnectSecurityScheme {
 }
 impl OpenIdConnectSecurityScheme {
     pub fn builder() -> builder::OpenIdConnectSecurityScheme {
-        Default::default()
+        ::std::default::Default::default()
     }
 }
 #[doc = "`Part` represents a container for a section of communication content.\n Parts can be purely textual, some sort of file (image, video, etc) or\n a structured data blob (i.e. JSON)."]
-#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug, Default)]
+#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug, Default, Eq, PartialEq)]
 pub struct Part {
     #[doc = "Arbitrary structured `data` as a JSON value (object, array, string, number, boolean, or null)."]
-    #[serde(skip_serializing_if = "::std::option::Option::is_none")]
+    #[serde(
+        default,
+        deserialize_with = "::json_serde::deserialize_some",
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
     pub data: ::std::option::Option<Value>,
     #[doc = "An optional `filename` for the file (e.g., \"document.pdf\")."]
-    #[serde(skip_serializing_if = "::std::option::Option::is_none")]
+    #[serde(
+        default,
+        deserialize_with = "::json_serde::deserialize_some",
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
     pub filename: ::std::option::Option<::std::string::String>,
     #[doc = "The `media_type` (MIME type) of the part content (e.g., \"text/plain\", \"application/json\", \"image/png\").\n This field is available for all part types."]
     #[serde(
         rename = "mediaType",
+        default,
+        deserialize_with = "::json_serde::deserialize_some",
         skip_serializing_if = "::std::option::Option::is_none"
     )]
     pub media_type: ::std::option::Option<::std::string::String>,
     #[doc = "Optional. metadata associated with this part."]
-    #[serde(skip_serializing_if = "::std::option::Option::is_none")]
+    #[serde(
+        default,
+        deserialize_with = "::json_serde::deserialize_some",
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
     pub metadata: ::std::option::Option<Struct>,
     #[doc = "The `raw` byte content of a file. In JSON serialization, this is encoded as a base64 string."]
-    #[serde(skip_serializing_if = "::std::option::Option::is_none")]
+    #[serde(
+        default,
+        deserialize_with = "::json_serde::deserialize_some",
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
     pub raw: ::std::option::Option<PartRaw>,
     #[doc = "The string content of the `text` part."]
-    #[serde(skip_serializing_if = "::std::option::Option::is_none")]
+    #[serde(
+        default,
+        deserialize_with = "::json_serde::deserialize_some",
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
     pub text: ::std::option::Option<::std::string::String>,
     #[doc = "A `url` pointing to the file's content."]
-    #[serde(skip_serializing_if = "::std::option::Option::is_none")]
+    #[serde(
+        default,
+        deserialize_with = "::json_serde::deserialize_some",
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
     pub url: ::std::option::Option<::std::string::String>,
 }
 impl Part {
     pub fn builder() -> builder::Part {
-        Default::default()
+        ::std::default::Default::default()
     }
 }
 #[doc = "The `raw` byte content of a file. In JSON serialization, this is encoded as a base64 string."]
@@ -870,19 +1222,13 @@ impl Part {
 pub struct PartRaw(::std::string::String);
 impl ::std::ops::Deref for PartRaw {
     type Target = ::std::string::String;
-    fn deref(&self) -> &::std::string::String {
+    fn deref(&self) -> &Self::Target {
         &self.0
     }
 }
 impl ::std::convert::From<PartRaw> for ::std::string::String {
     fn from(value: PartRaw) -> Self {
         value.0
-    }
-}
-impl ::std::str::FromStr for PartRaw {
-    type Err = self::error::ConversionError;
-    fn from_str(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
-        ::std::convert::TryFrom::try_from(value)
     }
 }
 impl ::std::convert::TryFrom<&str> for PartRaw {
@@ -906,6 +1252,17 @@ impl ::std::convert::TryFrom<::std::string::String> for PartRaw {
         ::std::convert::TryFrom::try_from(value.as_str())
     }
 }
+impl ::std::fmt::Display for PartRaw {
+    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
+        self.0.fmt(f)
+    }
+}
+impl ::std::str::FromStr for PartRaw {
+    type Err = self::error::ConversionError;
+    fn from_str(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
+        ::std::convert::TryFrom::try_from(value)
+    }
+}
 impl<'de> ::serde::Deserialize<'de> for PartRaw {
     fn deserialize<D>(deserializer: D) -> ::std::result::Result<Self, D::Error>
     where
@@ -918,11 +1275,13 @@ impl<'de> ::serde::Deserialize<'de> for PartRaw {
     }
 }
 #[doc = "Deprecated: Use Authorization Code + PKCE or Device Code."]
-#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug, Default)]
+#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug, Default, Eq, PartialEq)]
 pub struct PasswordOAuthFlow {
     #[doc = "The URL to be used for obtaining refresh tokens. This MUST be in the\n form of a URL. The OAuth2 standard requires the use of TLS."]
     #[serde(
         rename = "refreshUrl",
+        default,
+        deserialize_with = "::json_serde::deserialize_some",
         skip_serializing_if = "::std::option::Option::is_none"
     )]
     pub refresh_url: ::std::option::Option<::std::string::String>,
@@ -932,13 +1291,15 @@ pub struct PasswordOAuthFlow {
     #[doc = "The token URL to be used for this flow. This MUST be in the form of a URL.\n The OAuth2 standard requires the use of TLS."]
     #[serde(
         rename = "tokenUrl",
+        default,
+        deserialize_with = "::json_serde::deserialize_some",
         skip_serializing_if = "::std::option::Option::is_none"
     )]
     pub token_url: ::std::option::Option<::std::string::String>,
 }
 impl PasswordOAuthFlow {
     pub fn builder() -> builder::PasswordOAuthFlow {
-        Default::default()
+        ::std::default::Default::default()
     }
 }
 #[doc = "Identifies the sender of the message."]
@@ -962,6 +1323,20 @@ pub enum Role {
     #[serde(rename = "ROLE_AGENT")]
     RoleAgent,
 }
+impl ::std::convert::TryFrom<&str> for Role {
+    type Error = self::error::ConversionError;
+    fn try_from(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
+        value.parse()
+    }
+}
+impl ::std::convert::TryFrom<::std::string::String> for Role {
+    type Error = self::error::ConversionError;
+    fn try_from(
+        value: ::std::string::String,
+    ) -> ::std::result::Result<Self, self::error::ConversionError> {
+        value.parse()
+    }
+}
 impl ::std::fmt::Display for Role {
     fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
         match *self {
@@ -982,22 +1357,8 @@ impl ::std::str::FromStr for Role {
         }
     }
 }
-impl ::std::convert::TryFrom<&str> for Role {
-    type Error = self::error::ConversionError;
-    fn try_from(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
-        value.parse()
-    }
-}
-impl ::std::convert::TryFrom<::std::string::String> for Role {
-    type Error = self::error::ConversionError;
-    fn try_from(
-        value: ::std::string::String,
-    ) -> ::std::result::Result<Self, self::error::ConversionError> {
-        value.parse()
-    }
-}
 #[doc = "Defines the security requirements for an agent."]
-#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug, Default)]
+#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug, Default, Eq, PartialEq)]
 pub struct SecurityRequirement {
     #[doc = "A map of security schemes to the required scopes."]
     #[serde(default, skip_serializing_if = "::std::collections::HashMap::is_empty")]
@@ -1005,50 +1366,71 @@ pub struct SecurityRequirement {
 }
 impl SecurityRequirement {
     pub fn builder() -> builder::SecurityRequirement {
-        Default::default()
+        ::std::default::Default::default()
     }
 }
 #[doc = "Defines a security scheme that can be used to secure an agent's endpoints.\n This is a discriminated union type based on the OpenAPI 3.2 Security Scheme Object.\n See: https://spec.openapis.org/oas/v3.2.0.html#security-scheme-object"]
-#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug, Default)]
+#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug, Default, Eq, PartialEq)]
 pub struct SecurityScheme {
     #[doc = "API key-based authentication."]
     #[serde(
         rename = "apiKeySecurityScheme",
+        default,
+        deserialize_with = "::json_serde::deserialize_some",
         skip_serializing_if = "::std::option::Option::is_none"
     )]
     pub api_key_security_scheme: ::std::option::Option<ApiKeySecurityScheme>,
     #[doc = "HTTP authentication (Basic, Bearer, etc.)."]
     #[serde(
         rename = "httpAuthSecurityScheme",
+        default,
+        deserialize_with = "::json_serde::deserialize_some",
         skip_serializing_if = "::std::option::Option::is_none"
     )]
     pub http_auth_security_scheme: ::std::option::Option<HttpAuthSecurityScheme>,
     #[doc = "Mutual TLS authentication."]
     #[serde(
         rename = "mtlsSecurityScheme",
+        default,
+        deserialize_with = "::json_serde::deserialize_some",
         skip_serializing_if = "::std::option::Option::is_none"
     )]
     pub mtls_security_scheme: ::std::option::Option<MutualTlsSecurityScheme>,
     #[doc = "OAuth 2.0 authentication."]
     #[serde(
         rename = "oauth2SecurityScheme",
+        default,
+        deserialize_with = "::json_serde::deserialize_some",
         skip_serializing_if = "::std::option::Option::is_none"
     )]
     pub oauth2_security_scheme: ::std::option::Option<OAuth2SecurityScheme>,
     #[doc = "OpenID Connect authentication."]
     #[serde(
         rename = "openIdConnectSecurityScheme",
+        default,
+        deserialize_with = "::json_serde::deserialize_some",
         skip_serializing_if = "::std::option::Option::is_none"
     )]
     pub open_id_connect_security_scheme: ::std::option::Option<OpenIdConnectSecurityScheme>,
 }
 impl SecurityScheme {
     pub fn builder() -> builder::SecurityScheme {
-        Default::default()
+        ::std::default::Default::default()
     }
 }
 #[doc = "Configuration of a send message request."]
-#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug, Default)]
+#[derive(
+    :: serde :: Deserialize,
+    :: serde :: Serialize,
+    Clone,
+    Debug,
+    Default,
+    Eq,
+    Hash,
+    Ord,
+    PartialEq,
+    PartialOrd,
+)]
 pub struct SendMessageConfiguration {
     #[doc = "A list of media types the client is prepared to accept for response parts.\n Agents SHOULD use this to tailor their output."]
     #[serde(
@@ -1060,91 +1442,140 @@ pub struct SendMessageConfiguration {
     #[doc = "The maximum number of most recent messages from the task's history to retrieve in\n the response. An unset value means the client does not impose any limit. A\n value of zero is a request to not include any messages. The server MUST NOT\n return more messages than the provided value, but MAY apply a lower limit."]
     #[serde(
         rename = "historyLength",
+        default,
+        deserialize_with = "::json_serde::deserialize_some",
         skip_serializing_if = "::std::option::Option::is_none"
     )]
     pub history_length: ::std::option::Option<i32>,
     #[doc = "If `true`, the operation returns immediately after creating the task,\n even if processing is still in progress.\n If `false` (default), the operation MUST wait until the task reaches a\n terminal (`COMPLETED`, `FAILED`, `CANCELED`, `REJECTED`) or interrupted\n (`INPUT_REQUIRED`, `AUTH_REQUIRED`) state before returning."]
     #[serde(
         rename = "returnImmediately",
+        default,
+        deserialize_with = "::json_serde::deserialize_some",
         skip_serializing_if = "::std::option::Option::is_none"
     )]
     pub return_immediately: ::std::option::Option<bool>,
     #[doc = "Configuration for the agent to send push notifications for task updates.\n Task id should be empty when sending this configuration in a `SendMessage` request."]
     #[serde(
         rename = "taskPushNotificationConfig",
+        default,
+        deserialize_with = "::json_serde::deserialize_some",
         skip_serializing_if = "::std::option::Option::is_none"
     )]
     pub task_push_notification_config: ::std::option::Option<TaskPushNotificationConfig>,
 }
 impl SendMessageConfiguration {
     pub fn builder() -> builder::SendMessageConfiguration {
-        Default::default()
+        ::std::default::Default::default()
     }
 }
 #[doc = "Represents a request for the `SendMessage` method."]
-#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
+#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug, Eq, PartialEq)]
 pub struct SendMessageRequest {
     #[doc = "Configuration for the send request."]
-    #[serde(skip_serializing_if = "::std::option::Option::is_none")]
+    #[serde(
+        default,
+        deserialize_with = "::json_serde::deserialize_some",
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
     pub configuration: ::std::option::Option<SendMessageConfiguration>,
     #[doc = "The message to send to the agent."]
     pub message: Message,
     #[doc = "A flexible key-value map for passing additional context or parameters."]
-    #[serde(skip_serializing_if = "::std::option::Option::is_none")]
+    #[serde(
+        default,
+        deserialize_with = "::json_serde::deserialize_some",
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
     pub metadata: ::std::option::Option<Struct>,
     #[doc = "Optional. Opaque routing identifier. Must match the `tenant` value from\n the selected `AgentInterface` in the Agent Card when that field is set."]
-    #[serde(skip_serializing_if = "::std::option::Option::is_none")]
+    #[serde(
+        default,
+        deserialize_with = "::json_serde::deserialize_some",
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
     pub tenant: ::std::option::Option<::std::string::String>,
 }
 impl SendMessageRequest {
     pub fn builder() -> builder::SendMessageRequest {
-        Default::default()
+        ::std::default::Default::default()
     }
 }
 #[doc = "Represents the response for the `SendMessage` method."]
-#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug, Default)]
+#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug, Default, Eq, PartialEq)]
 pub struct SendMessageResponse {
     #[doc = "A message from the agent."]
-    #[serde(skip_serializing_if = "::std::option::Option::is_none")]
+    #[serde(
+        default,
+        deserialize_with = "::json_serde::deserialize_some",
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
     pub message: ::std::option::Option<Message>,
     #[doc = "The task created or updated by the message."]
-    #[serde(skip_serializing_if = "::std::option::Option::is_none")]
+    #[serde(
+        default,
+        deserialize_with = "::json_serde::deserialize_some",
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
     pub task: ::std::option::Option<Task>,
 }
 impl SendMessageResponse {
     pub fn builder() -> builder::SendMessageResponse {
-        Default::default()
+        ::std::default::Default::default()
     }
 }
 #[doc = "A wrapper object used in streaming operations to encapsulate different types of response data."]
-#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug, Default)]
+#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug, Default, Eq, PartialEq)]
 pub struct StreamResponse {
     #[doc = "An event indicating a task artifact update."]
     #[serde(
         rename = "artifactUpdate",
+        default,
+        deserialize_with = "::json_serde::deserialize_some",
         skip_serializing_if = "::std::option::Option::is_none"
     )]
     pub artifact_update: ::std::option::Option<TaskArtifactUpdateEvent>,
     #[doc = "A Message object containing a message from the agent."]
-    #[serde(skip_serializing_if = "::std::option::Option::is_none")]
+    #[serde(
+        default,
+        deserialize_with = "::json_serde::deserialize_some",
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
     pub message: ::std::option::Option<Message>,
     #[doc = "An event indicating a task status update."]
     #[serde(
         rename = "statusUpdate",
+        default,
+        deserialize_with = "::json_serde::deserialize_some",
         skip_serializing_if = "::std::option::Option::is_none"
     )]
     pub status_update: ::std::option::Option<TaskStatusUpdateEvent>,
     #[doc = "A Task object containing the current state of the task."]
-    #[serde(skip_serializing_if = "::std::option::Option::is_none")]
+    #[serde(
+        default,
+        deserialize_with = "::json_serde::deserialize_some",
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
     pub task: ::std::option::Option<Task>,
 }
 impl StreamResponse {
     pub fn builder() -> builder::StreamResponse {
-        Default::default()
+        ::std::default::Default::default()
     }
 }
 #[doc = "protolint:disable REPEATED_FIELD_NAMES_PLURALIZED\n A list of strings."]
-#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug, Default)]
+#[derive(
+    :: serde :: Deserialize,
+    :: serde :: Serialize,
+    Clone,
+    Debug,
+    Default,
+    Eq,
+    Hash,
+    Ord,
+    PartialEq,
+    PartialOrd,
+)]
 pub struct StringList {
     #[doc = "The individual string values."]
     #[serde(default, skip_serializing_if = "::std::vec::Vec::is_empty")]
@@ -1152,16 +1583,16 @@ pub struct StringList {
 }
 impl StringList {
     pub fn builder() -> builder::StringList {
-        Default::default()
+        ::std::default::Default::default()
     }
 }
 #[doc = "`Struct`"]
-#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
+#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug, Default, Eq, PartialEq)]
 #[serde(transparent)]
 pub struct Struct(pub ::serde_json::Map<::std::string::String, ::serde_json::Value>);
 impl ::std::ops::Deref for Struct {
     type Target = ::serde_json::Map<::std::string::String, ::serde_json::Value>;
-    fn deref(&self) -> &::serde_json::Map<::std::string::String, ::serde_json::Value> {
+    fn deref(&self) -> &Self::Target {
         &self.0
     }
 }
@@ -1180,21 +1611,35 @@ impl ::std::convert::From<::serde_json::Map<::std::string::String, ::serde_json:
     }
 }
 #[doc = "Represents a request for the `SubscribeToTask` method."]
-#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
+#[derive(
+    :: serde :: Deserialize,
+    :: serde :: Serialize,
+    Clone,
+    Debug,
+    Eq,
+    Hash,
+    Ord,
+    PartialEq,
+    PartialOrd,
+)]
 pub struct SubscribeToTaskRequest {
     #[doc = "The resource ID of the task to subscribe to."]
     pub id: ::std::string::String,
     #[doc = "Optional. Opaque routing identifier. Must match the `tenant` value from\n the selected `AgentInterface` in the Agent Card when that field is set."]
-    #[serde(skip_serializing_if = "::std::option::Option::is_none")]
+    #[serde(
+        default,
+        deserialize_with = "::json_serde::deserialize_some",
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
     pub tenant: ::std::option::Option<::std::string::String>,
 }
 impl SubscribeToTaskRequest {
     pub fn builder() -> builder::SubscribeToTaskRequest {
-        Default::default()
+        ::std::default::Default::default()
     }
 }
 #[doc = "`Task` is the core unit of action for A2A. It has a current status\n and when results are created for the task they are stored in the\n artifact. If there are multiple turns for a task, these are stored in\n history."]
-#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
+#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug, Eq, PartialEq)]
 pub struct Task {
     #[doc = "A set of output artifacts for a `Task`."]
     #[serde(default, skip_serializing_if = "::std::vec::Vec::is_empty")]
@@ -1202,6 +1647,8 @@ pub struct Task {
     #[doc = "Unique identifier (e.g. UUID) for the contextual collection of interactions\n (tasks and messages)."]
     #[serde(
         rename = "contextId",
+        default,
+        deserialize_with = "::json_serde::deserialize_some",
         skip_serializing_if = "::std::option::Option::is_none"
     )]
     pub context_id: ::std::option::Option<::std::string::String>,
@@ -1211,21 +1658,29 @@ pub struct Task {
     #[doc = "Unique identifier (e.g. UUID) for the task, generated by the server for a\n new task."]
     pub id: ::std::string::String,
     #[doc = "protolint:enable REPEATED_FIELD_NAMES_PLURALIZED\n A key/value object to store custom metadata about a task."]
-    #[serde(skip_serializing_if = "::std::option::Option::is_none")]
+    #[serde(
+        default,
+        deserialize_with = "::json_serde::deserialize_some",
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
     pub metadata: ::std::option::Option<Struct>,
     #[doc = "The current status of a `Task`, including `state` and a `message`."]
     pub status: TaskStatus,
 }
 impl Task {
     pub fn builder() -> builder::Task {
-        Default::default()
+        ::std::default::Default::default()
     }
 }
 #[doc = "A task delta where an artifact has been generated."]
-#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
+#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug, Eq, PartialEq)]
 pub struct TaskArtifactUpdateEvent {
     #[doc = "If true, the content of this artifact should be appended to a previously\n sent artifact with the same ID."]
-    #[serde(skip_serializing_if = "::std::option::Option::is_none")]
+    #[serde(
+        default,
+        deserialize_with = "::json_serde::deserialize_some",
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
     pub append: ::std::option::Option<bool>,
     #[doc = "The artifact that was generated or updated."]
     pub artifact: Artifact,
@@ -1235,11 +1690,17 @@ pub struct TaskArtifactUpdateEvent {
     #[doc = "If true, this is the final chunk of the artifact."]
     #[serde(
         rename = "lastChunk",
+        default,
+        deserialize_with = "::json_serde::deserialize_some",
         skip_serializing_if = "::std::option::Option::is_none"
     )]
     pub last_chunk: ::std::option::Option<bool>,
     #[doc = "Optional. Metadata associated with the artifact update."]
-    #[serde(skip_serializing_if = "::std::option::Option::is_none")]
+    #[serde(
+        default,
+        deserialize_with = "::json_serde::deserialize_some",
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
     pub metadata: ::std::option::Option<Struct>,
     #[doc = "The ID of the task for this artifact."]
     #[serde(rename = "taskId")]
@@ -1247,36 +1708,64 @@ pub struct TaskArtifactUpdateEvent {
 }
 impl TaskArtifactUpdateEvent {
     pub fn builder() -> builder::TaskArtifactUpdateEvent {
-        Default::default()
+        ::std::default::Default::default()
     }
 }
 #[doc = "A container associating a push notification configuration with a specific task."]
-#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
+#[derive(
+    :: serde :: Deserialize,
+    :: serde :: Serialize,
+    Clone,
+    Debug,
+    Eq,
+    Hash,
+    Ord,
+    PartialEq,
+    PartialOrd,
+)]
 pub struct TaskPushNotificationConfig {
     #[doc = "Authentication information required to send the notification."]
-    #[serde(skip_serializing_if = "::std::option::Option::is_none")]
+    #[serde(
+        default,
+        deserialize_with = "::json_serde::deserialize_some",
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
     pub authentication: ::std::option::Option<AuthenticationInfo>,
     #[doc = "The push notification configuration details.\n A unique identifier (e.g. UUID) for this push notification configuration."]
-    #[serde(skip_serializing_if = "::std::option::Option::is_none")]
+    #[serde(
+        default,
+        deserialize_with = "::json_serde::deserialize_some",
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
     pub id: ::std::option::Option<::std::string::String>,
     #[doc = "The ID of the task this configuration is associated with."]
     #[serde(
         rename = "taskId",
+        default,
+        deserialize_with = "::json_serde::deserialize_some",
         skip_serializing_if = "::std::option::Option::is_none"
     )]
     pub task_id: ::std::option::Option<::std::string::String>,
     #[doc = "Optional. Opaque routing identifier. Must match the `tenant` value from\n the selected `AgentInterface` in the Agent Card when that field is set."]
-    #[serde(skip_serializing_if = "::std::option::Option::is_none")]
+    #[serde(
+        default,
+        deserialize_with = "::json_serde::deserialize_some",
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
     pub tenant: ::std::option::Option<::std::string::String>,
     #[doc = "A token unique for this task or session."]
-    #[serde(skip_serializing_if = "::std::option::Option::is_none")]
+    #[serde(
+        default,
+        deserialize_with = "::json_serde::deserialize_some",
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
     pub token: ::std::option::Option<::std::string::String>,
     #[doc = "The URL where the notification should be sent."]
     pub url: ::std::string::String,
 }
 impl TaskPushNotificationConfig {
     pub fn builder() -> builder::TaskPushNotificationConfig {
-        Default::default()
+        ::std::default::Default::default()
     }
 }
 #[doc = "Filter tasks by their current status state."]
@@ -1312,6 +1801,20 @@ pub enum TaskState {
     #[serde(rename = "TASK_STATE_AUTH_REQUIRED")]
     TaskStateAuthRequired,
 }
+impl ::std::convert::TryFrom<&str> for TaskState {
+    type Error = self::error::ConversionError;
+    fn try_from(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
+        value.parse()
+    }
+}
+impl ::std::convert::TryFrom<::std::string::String> for TaskState {
+    type Error = self::error::ConversionError;
+    fn try_from(
+        value: ::std::string::String,
+    ) -> ::std::result::Result<Self, self::error::ConversionError> {
+        value.parse()
+    }
+}
 impl ::std::fmt::Display for TaskState {
     fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
         match *self {
@@ -1344,45 +1847,43 @@ impl ::std::str::FromStr for TaskState {
         }
     }
 }
-impl ::std::convert::TryFrom<&str> for TaskState {
-    type Error = self::error::ConversionError;
-    fn try_from(value: &str) -> ::std::result::Result<Self, self::error::ConversionError> {
-        value.parse()
-    }
-}
-impl ::std::convert::TryFrom<::std::string::String> for TaskState {
-    type Error = self::error::ConversionError;
-    fn try_from(
-        value: ::std::string::String,
-    ) -> ::std::result::Result<Self, self::error::ConversionError> {
-        value.parse()
-    }
-}
 #[doc = "A container for the status of a task"]
-#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
+#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug, Eq, PartialEq)]
 pub struct TaskStatus {
     #[doc = "A message associated with the status."]
-    #[serde(skip_serializing_if = "::std::option::Option::is_none")]
+    #[serde(
+        default,
+        deserialize_with = "::json_serde::deserialize_some",
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
     pub message: ::std::option::Option<Message>,
     #[doc = "The current state of this task."]
     pub state: TaskState,
     #[doc = "ISO 8601 Timestamp when the status was recorded.\n Example: \"2023-10-27T10:00:00Z\""]
-    #[serde(skip_serializing_if = "::std::option::Option::is_none")]
+    #[serde(
+        default,
+        deserialize_with = "::json_serde::deserialize_some",
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
     pub timestamp: ::std::option::Option<Timestamp>,
 }
 impl TaskStatus {
     pub fn builder() -> builder::TaskStatus {
-        Default::default()
+        ::std::default::Default::default()
     }
 }
 #[doc = "An event sent by the agent to notify the client of a change in a task's status."]
-#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
+#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug, Eq, PartialEq)]
 pub struct TaskStatusUpdateEvent {
     #[doc = "The ID of the context that the task belongs to."]
     #[serde(rename = "contextId")]
     pub context_id: ::std::string::String,
     #[doc = "Optional. Metadata associated with the task update."]
-    #[serde(skip_serializing_if = "::std::option::Option::is_none")]
+    #[serde(
+        default,
+        deserialize_with = "::json_serde::deserialize_some",
+        skip_serializing_if = "::std::option::Option::is_none"
+    )]
     pub metadata: ::std::option::Option<Struct>,
     #[doc = "The new status of the task."]
     pub status: TaskStatus,
@@ -1392,16 +1893,26 @@ pub struct TaskStatusUpdateEvent {
 }
 impl TaskStatusUpdateEvent {
     pub fn builder() -> builder::TaskStatusUpdateEvent {
-        Default::default()
+        ::std::default::Default::default()
     }
 }
 #[doc = "`Timestamp`"]
-#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
+#[derive(
+    :: serde :: Deserialize,
+    :: serde :: Serialize,
+    Clone,
+    Debug,
+    Eq,
+    Hash,
+    Ord,
+    PartialEq,
+    PartialOrd,
+)]
 #[serde(transparent)]
 pub struct Timestamp(pub ::chrono::DateTime<::chrono::offset::Utc>);
 impl ::std::ops::Deref for Timestamp {
     type Target = ::chrono::DateTime<::chrono::offset::Utc>;
-    fn deref(&self) -> &::chrono::DateTime<::chrono::offset::Utc> {
+    fn deref(&self) -> &Self::Target {
         &self.0
     }
 }
@@ -1427,12 +1938,14 @@ impl ::std::str::FromStr for Timestamp {
     }
 }
 #[doc = "`Value`"]
-#[derive(:: serde :: Deserialize, :: serde :: Serialize, Clone, Debug)]
+#[derive(
+    :: serde :: Deserialize, :: serde :: Serialize, Clone, Debug, Default, Eq, Hash, PartialEq,
+)]
 #[serde(transparent)]
 pub struct Value(pub ::serde_json::Value);
 impl ::std::ops::Deref for Value {
     type Target = ::serde_json::Value;
-    fn deref(&self) -> &::serde_json::Value {
+    fn deref(&self) -> &Self::Target {
         &self.0
     }
 }
@@ -1444,6 +1957,17 @@ impl ::std::convert::From<Value> for ::serde_json::Value {
 impl ::std::convert::From<::serde_json::Value> for Value {
     fn from(value: ::serde_json::Value) -> Self {
         Self(value)
+    }
+}
+impl ::std::fmt::Display for Value {
+    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
+        self.0.fmt(f)
+    }
+}
+impl ::std::str::FromStr for Value {
+    type Err = <::serde_json::Value as ::std::str::FromStr>::Err;
+    fn from_str(value: &str) -> ::std::result::Result<Self, Self::Err> {
+        Ok(Self(value.parse()?))
     }
 }
 #[doc = " Types for composing complex structures."]
@@ -1461,10 +1985,10 @@ pub mod builder {
     impl ::std::default::Default for AgentCapabilities {
         fn default() -> Self {
             Self {
-                extended_agent_card: Ok(Default::default()),
-                extensions: Ok(Default::default()),
-                push_notifications: Ok(Default::default()),
-                streaming: Ok(Default::default()),
+                extended_agent_card: Ok(::std::default::Default::default()),
+                extensions: Ok(::std::default::Default::default()),
+                push_notifications: Ok(::std::default::Default::default()),
+                streaming: Ok(::std::default::Default::default()),
             }
         }
     }
@@ -1578,13 +2102,13 @@ pub mod builder {
                 default_input_modes: Err("no value supplied for default_input_modes".to_string()),
                 default_output_modes: Err("no value supplied for default_output_modes".to_string()),
                 description: Err("no value supplied for description".to_string()),
-                documentation_url: Ok(Default::default()),
-                icon_url: Ok(Default::default()),
+                documentation_url: Ok(::std::default::Default::default()),
+                icon_url: Ok(::std::default::Default::default()),
                 name: Err("no value supplied for name".to_string()),
-                provider: Ok(Default::default()),
-                security_requirements: Ok(Default::default()),
-                security_schemes: Ok(Default::default()),
-                signatures: Ok(Default::default()),
+                provider: Ok(::std::default::Default::default()),
+                security_requirements: Ok(::std::default::Default::default()),
+                security_schemes: Ok(::std::default::Default::default()),
+                signatures: Ok(::std::default::Default::default()),
                 skills: Err("no value supplied for skills".to_string()),
                 supported_interfaces: Err("no value supplied for supported_interfaces".to_string()),
                 version: Err("no value supplied for version".to_string()),
@@ -1787,7 +2311,7 @@ pub mod builder {
     impl ::std::default::Default for AgentCardSignature {
         fn default() -> Self {
             Self {
-                header: Ok(Default::default()),
+                header: Ok(::std::default::Default::default()),
                 protected: Err("no value supplied for protected".to_string()),
                 signature: Err("no value supplied for signature".to_string()),
             }
@@ -1862,10 +2386,10 @@ pub mod builder {
     impl ::std::default::Default for AgentExtension {
         fn default() -> Self {
             Self {
-                description: Ok(Default::default()),
-                params: Ok(Default::default()),
-                required: Ok(Default::default()),
-                uri: Ok(Default::default()),
+                description: Ok(::std::default::Default::default()),
+                params: Ok(::std::default::Default::default()),
+                required: Ok(::std::default::Default::default()),
+                uri: Ok(::std::default::Default::default()),
             }
         }
     }
@@ -1949,7 +2473,7 @@ pub mod builder {
             Self {
                 protocol_binding: Err("no value supplied for protocol_binding".to_string()),
                 protocol_version: Err("no value supplied for protocol_version".to_string()),
-                tenant: Ok(Default::default()),
+                tenant: Ok(::std::default::Default::default()),
                 url: Err("no value supplied for url".to_string()),
             }
         }
@@ -2094,12 +2618,12 @@ pub mod builder {
         fn default() -> Self {
             Self {
                 description: Err("no value supplied for description".to_string()),
-                examples: Ok(Default::default()),
+                examples: Ok(::std::default::Default::default()),
                 id: Err("no value supplied for id".to_string()),
-                input_modes: Ok(Default::default()),
+                input_modes: Ok(::std::default::Default::default()),
                 name: Err("no value supplied for name".to_string()),
-                output_modes: Ok(Default::default()),
-                security_requirements: Ok(Default::default()),
+                output_modes: Ok(::std::default::Default::default()),
+                security_requirements: Ok(::std::default::Default::default()),
                 tags: Err("no value supplied for tags".to_string()),
             }
         }
@@ -2229,7 +2753,7 @@ pub mod builder {
     impl ::std::default::Default for ApiKeySecurityScheme {
         fn default() -> Self {
             Self {
-                description: Ok(Default::default()),
+                description: Ok(::std::default::Default::default()),
                 location: Err("no value supplied for location".to_string()),
                 name: Err("no value supplied for name".to_string()),
             }
@@ -2309,10 +2833,10 @@ pub mod builder {
         fn default() -> Self {
             Self {
                 artifact_id: Err("no value supplied for artifact_id".to_string()),
-                description: Ok(Default::default()),
-                extensions: Ok(Default::default()),
-                metadata: Ok(Default::default()),
-                name: Ok(Default::default()),
+                description: Ok(::std::default::Default::default()),
+                extensions: Ok(::std::default::Default::default()),
+                metadata: Ok(::std::default::Default::default()),
+                name: Ok(::std::default::Default::default()),
                 parts: Err("no value supplied for parts".to_string()),
             }
         }
@@ -2415,7 +2939,7 @@ pub mod builder {
     impl ::std::default::Default for AuthenticationInfo {
         fn default() -> Self {
             Self {
-                credentials: Ok(Default::default()),
+                credentials: Ok(::std::default::Default::default()),
                 scheme: Err("no value supplied for scheme".to_string()),
             }
         }
@@ -2479,8 +3003,8 @@ pub mod builder {
         fn default() -> Self {
             Self {
                 authorization_url: Err("no value supplied for authorization_url".to_string()),
-                pkce_required: Ok(Default::default()),
-                refresh_url: Ok(Default::default()),
+                pkce_required: Ok(::std::default::Default::default()),
+                refresh_url: Ok(::std::default::Default::default()),
                 scopes: Err("no value supplied for scopes".to_string()),
                 token_url: Err("no value supplied for token_url".to_string()),
             }
@@ -2579,8 +3103,8 @@ pub mod builder {
         fn default() -> Self {
             Self {
                 id: Err("no value supplied for id".to_string()),
-                metadata: Ok(Default::default()),
-                tenant: Ok(Default::default()),
+                metadata: Ok(::std::default::Default::default()),
+                tenant: Ok(::std::default::Default::default()),
             }
         }
     }
@@ -2652,7 +3176,7 @@ pub mod builder {
     impl ::std::default::Default for ClientCredentialsOAuthFlow {
         fn default() -> Self {
             Self {
-                refresh_url: Ok(Default::default()),
+                refresh_url: Ok(::std::default::Default::default()),
                 scopes: Err("no value supplied for scopes".to_string()),
                 token_url: Err("no value supplied for token_url".to_string()),
             }
@@ -2727,7 +3251,7 @@ pub mod builder {
             Self {
                 id: Err("no value supplied for id".to_string()),
                 task_id: Err("no value supplied for task_id".to_string()),
-                tenant: Ok(Default::default()),
+                tenant: Ok(::std::default::Default::default()),
             }
         }
     }
@@ -2808,7 +3332,7 @@ pub mod builder {
                 device_authorization_url: Err(
                     "no value supplied for device_authorization_url".to_string()
                 ),
-                refresh_url: Ok(Default::default()),
+                refresh_url: Ok(::std::default::Default::default()),
                 scopes: Err("no value supplied for scopes".to_string()),
                 token_url: Err("no value supplied for token_url".to_string()),
             }
@@ -2891,7 +3415,7 @@ pub mod builder {
     impl ::std::default::Default for GetExtendedAgentCardRequest {
         fn default() -> Self {
             Self {
-                tenant: Ok(Default::default()),
+                tenant: Ok(::std::default::Default::default()),
             }
         }
     }
@@ -2938,7 +3462,7 @@ pub mod builder {
             Self {
                 id: Err("no value supplied for id".to_string()),
                 task_id: Err("no value supplied for task_id".to_string()),
-                tenant: Ok(Default::default()),
+                tenant: Ok(::std::default::Default::default()),
             }
         }
     }
@@ -3011,9 +3535,9 @@ pub mod builder {
     impl ::std::default::Default for GetTaskRequest {
         fn default() -> Self {
             Self {
-                history_length: Ok(Default::default()),
+                history_length: Ok(::std::default::Default::default()),
                 id: Err("no value supplied for id".to_string()),
-                tenant: Ok(Default::default()),
+                tenant: Ok(::std::default::Default::default()),
             }
         }
     }
@@ -3085,8 +3609,8 @@ pub mod builder {
     impl ::std::default::Default for HttpAuthSecurityScheme {
         fn default() -> Self {
             Self {
-                bearer_format: Ok(Default::default()),
-                description: Ok(Default::default()),
+                bearer_format: Ok(::std::default::Default::default()),
+                description: Ok(::std::default::Default::default()),
                 scheme: Err("no value supplied for scheme".to_string()),
             }
         }
@@ -3162,9 +3686,9 @@ pub mod builder {
     impl ::std::default::Default for ImplicitOAuthFlow {
         fn default() -> Self {
             Self {
-                authorization_url: Ok(Default::default()),
-                refresh_url: Ok(Default::default()),
-                scopes: Ok(Default::default()),
+                authorization_url: Ok(::std::default::Default::default()),
+                refresh_url: Ok(::std::default::Default::default()),
+                scopes: Ok(::std::default::Default::default()),
             }
         }
     }
@@ -3233,7 +3757,7 @@ pub mod builder {
         fn default() -> Self {
             Self {
                 code: Err("no value supplied for code".to_string()),
-                data: Ok(Default::default()),
+                data: Ok(::std::default::Default::default()),
                 message: Err("no value supplied for message".to_string()),
             }
         }
@@ -3369,10 +3893,10 @@ pub mod builder {
     impl ::std::default::Default for JsonrpcRequest {
         fn default() -> Self {
             Self {
-                id: Ok(Default::default()),
+                id: Ok(::std::default::Default::default()),
                 jsonrpc: Err("no value supplied for jsonrpc".to_string()),
                 method: Err("no value supplied for method".to_string()),
-                params: Ok(Default::default()),
+                params: Ok(::std::default::Default::default()),
             }
         }
     }
@@ -3525,10 +4049,10 @@ pub mod builder {
     impl ::std::default::Default for ListTaskPushNotificationConfigsRequest {
         fn default() -> Self {
             Self {
-                page_size: Ok(Default::default()),
-                page_token: Ok(Default::default()),
+                page_size: Ok(::std::default::Default::default()),
+                page_token: Ok(::std::default::Default::default()),
                 task_id: Err("no value supplied for task_id".to_string()),
-                tenant: Ok(Default::default()),
+                tenant: Ok(::std::default::Default::default()),
             }
         }
     }
@@ -3615,8 +4139,8 @@ pub mod builder {
     impl ::std::default::Default for ListTaskPushNotificationConfigsResponse {
         fn default() -> Self {
             Self {
-                configs: Ok(Default::default()),
-                next_page_token: Ok(Default::default()),
+                configs: Ok(::std::default::Default::default()),
+                next_page_token: Ok(::std::default::Default::default()),
             }
         }
     }
@@ -3691,14 +4215,14 @@ pub mod builder {
     impl ::std::default::Default for ListTasksRequest {
         fn default() -> Self {
             Self {
-                context_id: Ok(Default::default()),
-                history_length: Ok(Default::default()),
-                include_artifacts: Ok(Default::default()),
-                page_size: Ok(Default::default()),
-                page_token: Ok(Default::default()),
-                status: Ok(Default::default()),
-                status_timestamp_after: Ok(Default::default()),
-                tenant: Ok(Default::default()),
+                context_id: Ok(::std::default::Default::default()),
+                history_length: Ok(::std::default::Default::default()),
+                include_artifacts: Ok(::std::default::Default::default()),
+                page_size: Ok(::std::default::Default::default()),
+                page_token: Ok(::std::default::Default::default()),
+                status: Ok(::std::default::Default::default()),
+                status_timestamp_after: Ok(::std::default::Default::default()),
+                tenant: Ok(::std::default::Default::default()),
             }
         }
     }
@@ -3920,14 +4444,14 @@ pub mod builder {
     impl ::std::default::Default for Message {
         fn default() -> Self {
             Self {
-                context_id: Ok(Default::default()),
-                extensions: Ok(Default::default()),
+                context_id: Ok(::std::default::Default::default()),
+                extensions: Ok(::std::default::Default::default()),
                 message_id: Err("no value supplied for message_id".to_string()),
-                metadata: Ok(Default::default()),
+                metadata: Ok(::std::default::Default::default()),
                 parts: Err("no value supplied for parts".to_string()),
-                reference_task_ids: Ok(Default::default()),
+                reference_task_ids: Ok(::std::default::Default::default()),
                 role: Err("no value supplied for role".to_string()),
-                task_id: Ok(Default::default()),
+                task_id: Ok(::std::default::Default::default()),
             }
         }
     }
@@ -4052,7 +4576,7 @@ pub mod builder {
     impl ::std::default::Default for MutualTlsSecurityScheme {
         fn default() -> Self {
             Self {
-                description: Ok(Default::default()),
+                description: Ok(::std::default::Default::default()),
             }
         }
     }
@@ -4100,9 +4624,9 @@ pub mod builder {
     impl ::std::default::Default for OAuth2SecurityScheme {
         fn default() -> Self {
             Self {
-                description: Ok(Default::default()),
+                description: Ok(::std::default::Default::default()),
                 flows: Err("no value supplied for flows".to_string()),
-                oauth2_metadata_url: Ok(Default::default()),
+                oauth2_metadata_url: Ok(::std::default::Default::default()),
             }
         }
     }
@@ -4185,11 +4709,11 @@ pub mod builder {
     impl ::std::default::Default for OAuthFlows {
         fn default() -> Self {
             Self {
-                authorization_code: Ok(Default::default()),
-                client_credentials: Ok(Default::default()),
-                device_code: Ok(Default::default()),
-                implicit: Ok(Default::default()),
-                password: Ok(Default::default()),
+                authorization_code: Ok(::std::default::Default::default()),
+                client_credentials: Ok(::std::default::Default::default()),
+                device_code: Ok(::std::default::Default::default()),
+                implicit: Ok(::std::default::Default::default()),
+                password: Ok(::std::default::Default::default()),
             }
         }
     }
@@ -4281,7 +4805,7 @@ pub mod builder {
     impl ::std::default::Default for OpenIdConnectSecurityScheme {
         fn default() -> Self {
             Self {
-                description: Ok(Default::default()),
+                description: Ok(::std::default::Default::default()),
                 open_id_connect_url: Err("no value supplied for open_id_connect_url".to_string()),
             }
         }
@@ -4353,13 +4877,13 @@ pub mod builder {
     impl ::std::default::Default for Part {
         fn default() -> Self {
             Self {
-                data: Ok(Default::default()),
-                filename: Ok(Default::default()),
-                media_type: Ok(Default::default()),
-                metadata: Ok(Default::default()),
-                raw: Ok(Default::default()),
-                text: Ok(Default::default()),
-                url: Ok(Default::default()),
+                data: Ok(::std::default::Default::default()),
+                filename: Ok(::std::default::Default::default()),
+                media_type: Ok(::std::default::Default::default()),
+                metadata: Ok(::std::default::Default::default()),
+                raw: Ok(::std::default::Default::default()),
+                text: Ok(::std::default::Default::default()),
+                url: Ok(::std::default::Default::default()),
             }
         }
     }
@@ -4480,9 +5004,9 @@ pub mod builder {
     impl ::std::default::Default for PasswordOAuthFlow {
         fn default() -> Self {
             Self {
-                refresh_url: Ok(Default::default()),
-                scopes: Ok(Default::default()),
-                token_url: Ok(Default::default()),
+                refresh_url: Ok(::std::default::Default::default()),
+                scopes: Ok(::std::default::Default::default()),
+                token_url: Ok(::std::default::Default::default()),
             }
         }
     }
@@ -4551,7 +5075,7 @@ pub mod builder {
     impl ::std::default::Default for SecurityRequirement {
         fn default() -> Self {
             Self {
-                schemes: Ok(Default::default()),
+                schemes: Ok(::std::default::Default::default()),
             }
         }
     }
@@ -4612,11 +5136,11 @@ pub mod builder {
     impl ::std::default::Default for SecurityScheme {
         fn default() -> Self {
             Self {
-                api_key_security_scheme: Ok(Default::default()),
-                http_auth_security_scheme: Ok(Default::default()),
-                mtls_security_scheme: Ok(Default::default()),
-                oauth2_security_scheme: Ok(Default::default()),
-                open_id_connect_security_scheme: Ok(Default::default()),
+                api_key_security_scheme: Ok(::std::default::Default::default()),
+                http_auth_security_scheme: Ok(::std::default::Default::default()),
+                mtls_security_scheme: Ok(::std::default::Default::default()),
+                oauth2_security_scheme: Ok(::std::default::Default::default()),
+                open_id_connect_security_scheme: Ok(::std::default::Default::default()),
             }
         }
     }
@@ -4712,10 +5236,10 @@ pub mod builder {
     impl ::std::default::Default for SendMessageConfiguration {
         fn default() -> Self {
             Self {
-                accepted_output_modes: Ok(Default::default()),
-                history_length: Ok(Default::default()),
-                return_immediately: Ok(Default::default()),
-                task_push_notification_config: Ok(Default::default()),
+                accepted_output_modes: Ok(::std::default::Default::default()),
+                history_length: Ok(::std::default::Default::default()),
+                return_immediately: Ok(::std::default::Default::default()),
+                task_push_notification_config: Ok(::std::default::Default::default()),
             }
         }
     }
@@ -4801,10 +5325,10 @@ pub mod builder {
     impl ::std::default::Default for SendMessageRequest {
         fn default() -> Self {
             Self {
-                configuration: Ok(Default::default()),
+                configuration: Ok(::std::default::Default::default()),
                 message: Err("no value supplied for message".to_string()),
-                metadata: Ok(Default::default()),
-                tenant: Ok(Default::default()),
+                metadata: Ok(::std::default::Default::default()),
+                tenant: Ok(::std::default::Default::default()),
             }
         }
     }
@@ -4882,8 +5406,8 @@ pub mod builder {
     impl ::std::default::Default for SendMessageResponse {
         fn default() -> Self {
             Self {
-                message: Ok(Default::default()),
-                task: Ok(Default::default()),
+                message: Ok(::std::default::Default::default()),
+                task: Ok(::std::default::Default::default()),
             }
         }
     }
@@ -4945,10 +5469,10 @@ pub mod builder {
     impl ::std::default::Default for StreamResponse {
         fn default() -> Self {
             Self {
-                artifact_update: Ok(Default::default()),
-                message: Ok(Default::default()),
-                status_update: Ok(Default::default()),
-                task: Ok(Default::default()),
+                artifact_update: Ok(::std::default::Default::default()),
+                message: Ok(::std::default::Default::default()),
+                status_update: Ok(::std::default::Default::default()),
+                task: Ok(::std::default::Default::default()),
             }
         }
     }
@@ -5024,7 +5548,7 @@ pub mod builder {
     impl ::std::default::Default for StringList {
         fn default() -> Self {
             Self {
-                list: Ok(Default::default()),
+                list: Ok(::std::default::Default::default()),
             }
         }
     }
@@ -5067,7 +5591,7 @@ pub mod builder {
         fn default() -> Self {
             Self {
                 id: Err("no value supplied for id".to_string()),
-                tenant: Ok(Default::default()),
+                tenant: Ok(::std::default::Default::default()),
             }
         }
     }
@@ -5128,11 +5652,11 @@ pub mod builder {
     impl ::std::default::Default for Task {
         fn default() -> Self {
             Self {
-                artifacts: Ok(Default::default()),
-                context_id: Ok(Default::default()),
-                history: Ok(Default::default()),
+                artifacts: Ok(::std::default::Default::default()),
+                context_id: Ok(::std::default::Default::default()),
+                history: Ok(::std::default::Default::default()),
                 id: Err("no value supplied for id".to_string()),
-                metadata: Ok(Default::default()),
+                metadata: Ok(::std::default::Default::default()),
                 status: Err("no value supplied for status".to_string()),
             }
         }
@@ -5237,11 +5761,11 @@ pub mod builder {
     impl ::std::default::Default for TaskArtifactUpdateEvent {
         fn default() -> Self {
             Self {
-                append: Ok(Default::default()),
+                append: Ok(::std::default::Default::default()),
                 artifact: Err("no value supplied for artifact".to_string()),
                 context_id: Err("no value supplied for context_id".to_string()),
-                last_chunk: Ok(Default::default()),
-                metadata: Ok(Default::default()),
+                last_chunk: Ok(::std::default::Default::default()),
+                metadata: Ok(::std::default::Default::default()),
                 task_id: Err("no value supplied for task_id".to_string()),
             }
         }
@@ -5362,11 +5886,11 @@ pub mod builder {
     impl ::std::default::Default for TaskPushNotificationConfig {
         fn default() -> Self {
             Self {
-                authentication: Ok(Default::default()),
-                id: Ok(Default::default()),
-                task_id: Ok(Default::default()),
-                tenant: Ok(Default::default()),
-                token: Ok(Default::default()),
+                authentication: Ok(::std::default::Default::default()),
+                id: Ok(::std::default::Default::default()),
+                task_id: Ok(::std::default::Default::default()),
+                tenant: Ok(::std::default::Default::default()),
+                token: Ok(::std::default::Default::default()),
                 url: Err("no value supplied for url".to_string()),
             }
         }
@@ -5471,9 +5995,9 @@ pub mod builder {
     impl ::std::default::Default for TaskStatus {
         fn default() -> Self {
             Self {
-                message: Ok(Default::default()),
+                message: Ok(::std::default::Default::default()),
                 state: Err("no value supplied for state".to_string()),
-                timestamp: Ok(Default::default()),
+                timestamp: Ok(::std::default::Default::default()),
             }
         }
     }
@@ -5542,7 +6066,7 @@ pub mod builder {
         fn default() -> Self {
             Self {
                 context_id: Err("no value supplied for context_id".to_string()),
-                metadata: Ok(Default::default()),
+                metadata: Ok(::std::default::Default::default()),
                 status: Err("no value supplied for status".to_string()),
                 task_id: Err("no value supplied for task_id".to_string()),
             }
