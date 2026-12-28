@@ -9,7 +9,7 @@ tasks:
   install:typify:
     desc: Install Typify CLI tool
     cmds:
-      - cargo install cargo-typify --version 0.10.2 --locked
+      - cargo install cargo-typify --version 0.11.0 --locked
 
   a2a:download-schema:
     desc: Download the A2A schema (pin with SCHEMAS_REF=refs/tags/vX.Y.Z, a branch ref, or a SHA)
