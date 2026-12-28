@@ -7,6 +7,7 @@ use crate::a2a_types::{
     TaskPushNotificationConfig,
 };
 use crate::config::ClientConfig;
+use crate::server::OPAQUE_PARAM_FIELDS;
 use anyhow::{Result, anyhow};
 use eventsource_stream::Eventsource;
 use futures::stream::{Stream, StreamExt};
@@ -121,9 +122,11 @@ impl A2AClient {
             ));
         }
 
-        let agent_card = response
-            .json::<AgentCard>()
+        let body = response
+            .json::<Value>()
             .await
+            .map_err(|e| anyhow!("Failed to parse agent card response: {}", e))?;
+        let agent_card = serde_json::from_value::<AgentCard>(without_nulls(body))
             .map_err(|e| anyhow!("Failed to parse agent card response: {}", e))?;
 
         debug!("Agent card retrieved successfully");
@@ -395,7 +398,7 @@ impl A2AClient {
                                 )));
                             }
                         };
-                        match serde_json::from_value::<StreamResponse>(result) {
+                        match serde_json::from_value::<StreamResponse>(without_nulls(result)) {
                             Ok(r) => Some(Ok(r)),
                             Err(e) => Some(Err(anyhow!("failed to decode StreamResponse: {e}"))),
                         }
@@ -446,8 +449,31 @@ impl A2AClient {
             .cloned()
             .ok_or_else(|| anyhow!("missing `result` in JSON-RPC response for {method}"))?;
 
-        serde_json::from_value(result)
+        serde_json::from_value(without_nulls(result))
             .map_err(|e| anyhow!("failed to deserialize result for {method}: {e}"))
+    }
+}
+
+/// Drops null-valued keys from a peer response, leaving caller-owned maps verbatim.
+/// Proto3 JSON reads `null` as an absent field, but the generated types reject it
+/// on non-nullable optional fields. Keys are never renamed.
+fn without_nulls(value: Value) -> Value {
+    match value {
+        Value::Object(map) => Value::Object(
+            map.into_iter()
+                .filter(|(_, value)| !value.is_null())
+                .map(|(key, value)| {
+                    let value = if OPAQUE_PARAM_FIELDS.contains(&key.as_str()) {
+                        value
+                    } else {
+                        without_nulls(value)
+                    };
+                    (key, value)
+                })
+                .collect(),
+        ),
+        Value::Array(items) => Value::Array(items.into_iter().map(without_nulls).collect()),
+        other => other,
     }
 }
 
@@ -469,6 +495,146 @@ fn jsonrpc_request<P: Serialize>(method: A2aMethod, params: P) -> Result<Jsonrpc
 #[cfg(test)]
 mod tests {
     use super::*;
+    use serde_json::json;
+
+    async fn client_for(app: axum::Router) -> A2AClient {
+        let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+        let addr = listener.local_addr().unwrap();
+        tokio::spawn(async move { axum::serve(listener, app).await.ok() });
+        A2AClient::new(format!("http://{addr}")).unwrap()
+    }
+
+    #[test]
+    fn without_nulls_drops_null_keys_and_leaves_opaque_maps_alone() {
+        let cases = [
+            (json!({"id": "t1", "contextId": null}), json!({"id": "t1"})),
+            (
+                json!({"history": [{"messageId": "m1", "taskId": null}]}),
+                json!({"history": [{"messageId": "m1"}]}),
+            ),
+            (
+                json!({"metadata": {"kept": null}, "artifacts": null}),
+                json!({"metadata": {"kept": null}}),
+            ),
+            (
+                json!({"parts": [{"data": {"raw_key": null}}]}),
+                json!({"parts": [{"data": {"raw_key": null}}]}),
+            ),
+            (
+                json!({"securitySchemes": {"my_scheme": {"description": null}}}),
+                json!({"securitySchemes": {"my_scheme": {}}}),
+            ),
+            (
+                json!({"extensions": [{"params": {"k": null}, "description": null}]}),
+                json!({"extensions": [{"params": {"k": null}}]}),
+            ),
+        ];
+
+        for (input, expected) in cases {
+            assert_eq!(without_nulls(input.clone()), expected, "input: {input}");
+        }
+    }
+
+    #[tokio::test]
+    async fn peer_responses_with_explicit_nulls_decode_as_absent_fields() {
+        use axum::{
+            Json, Router,
+            http::{HeaderMap, header},
+            response::IntoResponse,
+            routing::{get, post},
+        };
+
+        let task = json!({
+            "id": "t1",
+            "contextId": null,
+            "metadata": null,
+            "status": {
+                "state": "TASK_STATE_COMPLETED",
+                "message": {
+                    "messageId": "m1",
+                    "role": "ROLE_AGENT",
+                    "parts": [{"text": "done", "metadata": null}],
+                    "contextId": null,
+                    "taskId": null,
+                },
+            },
+        });
+        let card = json!({
+            "name": "Peer",
+            "description": "Peer that sends explicit nulls",
+            "version": "0.0.0",
+            "documentationUrl": null,
+            "provider": null,
+            "supportedInterfaces": [{"url": "http://localhost/a2a", "protocolBinding": "JSONRPC", "protocolVersion": "1.0"}],
+            "capabilities": {"streaming": true, "pushNotifications": null},
+            "defaultInputModes": ["text/plain"],
+            "defaultOutputModes": ["text/plain"],
+            "skills": [{"id": "echo", "name": "echo", "description": "echo", "tags": ["echo"]}],
+        });
+        let app = Router::new()
+            .route(
+                "/.well-known/agent-card.json",
+                get(move || async move { Json(card) }),
+            )
+            .route(
+                "/a2a",
+                post(move |headers: HeaderMap| async move {
+                    if headers
+                        .get(header::ACCEPT)
+                        .is_some_and(|v| v == "text/event-stream")
+                    {
+                        let event = json!({
+                            "jsonrpc": "2.0",
+                            "id": 1,
+                            "result": {"task": task, "message": null, "statusUpdate": null},
+                        });
+                        (
+                            [(header::CONTENT_TYPE, "text/event-stream")],
+                            format!("data: {event}\n\n"),
+                        )
+                            .into_response()
+                    } else {
+                        Json(json!({"jsonrpc": "2.0", "id": 1, "result": task})).into_response()
+                    }
+                }),
+            );
+        let client = client_for(app).await;
+
+        let card = client.get_agent_card().await.expect("agent card decodes");
+        assert!(card.documentation_url.is_none());
+        assert!(card.capabilities.push_notifications.is_none());
+
+        let task = client
+            .get_task(GetTaskRequest {
+                history_length: None,
+                id: "t1".to_string(),
+                tenant: None,
+            })
+            .await
+            .expect("task decodes");
+        assert!(task.context_id.is_none());
+        assert!(task.metadata.is_none());
+        assert!(
+            task.status
+                .message
+                .expect("status message")
+                .task_id
+                .is_none()
+        );
+
+        let request: SendMessageRequest = serde_json::from_value(json!({
+            "message": {"messageId": "m0", "role": "ROLE_USER", "parts": [{"text": "hi"}]},
+        }))
+        .unwrap();
+        let mut stream = Box::pin(client.stream_message(request).await.unwrap());
+        let event = stream
+            .next()
+            .await
+            .expect("one event")
+            .expect("event decodes");
+        assert!(event.message.is_none());
+        assert!(event.task.expect("task event").context_id.is_none());
+    }
 
     #[test]
     fn test_client_creation() {
