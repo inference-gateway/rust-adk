@@ -236,7 +236,7 @@ fn visible_task(task: Task, usage_active: bool) -> Task {
 }
 
 /// Fields whose object values are caller-owned maps, so their keys must survive verbatim.
-const OPAQUE_PARAM_FIELDS: [&str; 4] = ["metadata", "data", "header", "params"];
+pub(crate) const OPAQUE_PARAM_FIELDS: [&str; 4] = ["metadata", "data", "header", "params"];
 
 /// Accept the proto field names the A2A JSON binding allows alongside their
 /// lowerCamelCase form (spec 1.4) by rewriting request param keys to camelCase.

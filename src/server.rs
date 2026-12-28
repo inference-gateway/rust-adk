@@ -37,6 +37,7 @@ pub use auth::{
     AuthError, AuthVerifier, AuthenticatedPrincipal, OidcJwtVerifier, oidc_security_schemes,
 };
 pub use mcp::{DiscoveredTool, McpClient};
+pub(crate) use protocol::OPAQUE_PARAM_FIELDS;
 pub use server_builder::A2AServerBuilder;
 pub use server_core::A2AServer;
 pub use storage::{InMemoryStorage, QueuedTask, Storage, StorageStats, TaskFilter, create_storage};
