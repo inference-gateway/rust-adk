@@ -145,7 +145,7 @@ pub(crate) async fn a2a_handler(
         }
     };
 
-    let params = camelize_keys(payload.get("params").cloned().unwrap_or(Value::Null));
+    let params = normalize_params(payload.get("params").cloned().unwrap_or(Value::Null));
 
     let Ok(a2a_method) = method.parse::<A2aMethod>() else {
         warn!("Unknown JSON-RPC method requested: {method}");
@@ -240,21 +240,24 @@ const OPAQUE_PARAM_FIELDS: [&str; 4] = ["metadata", "data", "header", "params"];
 
 /// Accept the proto field names the A2A JSON binding allows alongside their
 /// lowerCamelCase form (spec 1.4) by rewriting request param keys to camelCase.
-fn camelize_keys(params: Value) -> Value {
+/// Null-valued keys are dropped, since proto3 JSON reads `null` as an absent field
+/// and the generated types reject `null` on non-nullable optional fields.
+fn normalize_params(params: Value) -> Value {
     match params {
         Value::Object(map) => Value::Object(
             map.into_iter()
+                .filter(|(_, value)| !value.is_null())
                 .map(|(key, value)| {
                     let value = if OPAQUE_PARAM_FIELDS.contains(&key.as_str()) {
                         value
                     } else {
-                        camelize_keys(value)
+                        normalize_params(value)
                     };
                     (to_lower_camel_case(&key), value)
                 })
                 .collect(),
         ),
-        Value::Array(items) => Value::Array(items.into_iter().map(camelize_keys).collect()),
+        Value::Array(items) => Value::Array(items.into_iter().map(normalize_params).collect()),
         other => other,
     }
 }
@@ -1012,8 +1015,16 @@ mod tests {
     use tokio::net::TcpListener;
 
     #[test]
-    fn camelize_keys_accepts_proto_names_and_leaves_opaque_maps_alone() {
+    fn normalize_params_accepts_proto_names_and_leaves_opaque_maps_alone() {
         let cases = [
+            (
+                json!({"page_size": null, "context_id": "c1"}),
+                json!({"contextId": "c1"}),
+            ),
+            (
+                json!({"metadata": {"kept": null}, "tenant": null}),
+                json!({"metadata": {"kept": null}}),
+            ),
             (json!({"page_size": 10}), json!({"pageSize": 10})),
             (json!({"pageSize": 10}), json!({"pageSize": 10})),
             (
@@ -1031,13 +1042,33 @@ mod tests {
         ];
 
         for (input, expected) in cases {
-            assert_eq!(camelize_keys(input.clone()), expected, "input: {input}");
+            assert_eq!(normalize_params(input.clone()), expected, "input: {input}");
         }
     }
 
     #[test]
+    fn send_message_params_accept_explicit_nulls_on_optional_fields() {
+        let params = normalize_params(json!({
+            "message": {
+                "messageId": "m1",
+                "role": "ROLE_USER",
+                "parts": [{"text": "hi", "metadata": null}],
+                "taskId": null,
+                "contextId": null,
+            },
+            "configuration": null,
+            "metadata": null,
+        }));
+        let request: SendMessageRequest =
+            serde_json::from_value(params).expect("explicit nulls parse as absent fields");
+
+        assert!(request.message.task_id.is_none());
+        assert!(request.configuration.is_none());
+    }
+
+    #[test]
     fn list_tasks_params_accept_proto_names_and_unknown_fields() {
-        let params = camelize_keys(json!({
+        let params = normalize_params(json!({
             "context_id": "ctx-1",
             "page_size": 10,
             "surprise": "ignored",
